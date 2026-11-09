@@ -4,11 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>bki Classroom</title>
-    <meta name="description" content="Platform bki Classroom Diklat PPSDM - Sistem Folder Terkunci & Otorisasi RBAC Trainer" />
+    <meta name="description" content="Platform bki Classroom by. HC-Diklat PPSDM" />
     <meta property="og:title" content="bki Classroom" />
     <meta property="og:description" content="Platform bki Classroom Diklat PPSDM" />
-    <link rel="icon" type="image/png" href="https://ibb.co.com/sdyPJKDy">
+    <link rel="icon" type="image/png" href="/assets/aistudio/SDP_2026_Participants__1__dbf27d9c.png">
+    <meta name="description" content="Platform bki Classroom Diklat PPSDM - Sistem Pembelajaran Terstruktur" />
+    <meta property="og:title" content="bki Classroom" />
+    <meta property="og:description" content="Platform bki Classroom Diklat PPSDM - Sistem Pembelajaran Terstruktur" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Pustaka SortableJS untuk Drag and Drop Urutan Pembelajaran -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+    <script src="/sortable.min.js" onerror="console.info('Sortable CDN active')"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -35,6 +41,15 @@
         .badge-trainer{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
         .badge-admin{background:#ede9fe;color:#6b21a8;border:1px solid #c4b5fd}
         .badge-semua{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}
+    
+        /* Drag and Drop SortableJS Styles */
+        .sortable-ghost{opacity:0.4 !important;transform:scale(0.98);border:2px dashed #6366f1 !important;background:#eef2ff !important;box-shadow:0 10px 25px -5px rgba(99,102,241,0.25) !important}
+        .sortable-chosen{cursor:grabbing !important;box-shadow:0 20px 25px -5px rgba(0,0,0,0.12),0 8px 10px -6px rgba(0,0,0,0.08) !important}
+        .sortable-drag{opacity:0.95 !important;transform:rotate(1.5deg) scale(1.02);box-shadow:0 25px 30px -5px rgba(99,102,241,0.3) !important}
+        .cursor-grab{cursor:grab !important}
+        .cursor-grab:active,.cursor-grabbing{cursor:grabbing !important}
+        .drag-badge{backdrop-filter:blur(8px);transition:all .15s ease}
+        .drag-badge:hover{transform:scale(1.04)}
     </style>
 </head>
 <body class="bg-slate-50 font-sans text-slate-800 antialiased">
@@ -208,6 +223,16 @@
                 </button>
             </div>
         </div>
+        <div class="flex items-center justify-between bg-indigo-50/70 border border-indigo-100 px-4 py-2.5 rounded-2xl flex-wrap gap-2">
+            <div class="flex items-center gap-2 text-xs text-indigo-900 font-bold">
+                <i class="fas fa-arrows-alt text-indigo-600"></i>
+                <span>Alur Pembelajaran Materi (Drag-and-Drop)</span>
+            </div>
+            <span class="text-[11px] text-indigo-600 font-medium flex items-center gap-1">
+                <i class="fas fa-grip-vertical text-xs"></i>
+                Tarik kartu untuk mengubah urutan pembelajaran
+            </span>
+        </div>
         <div id="folder-materi-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         <div id="empty-folder" style="display:none" class="text-center py-16 bg-white rounded-3xl border border-slate-200 p-8">
             <i class="fas fa-inbox text-4xl text-slate-300 mb-3"></i>
@@ -323,7 +348,7 @@
                         <option value="all">Semua Materi (Seluruh Trainer)</option>
                     </select>
                 </div>
-                <div class="text-xs text-slate-400 font-semibold" id="materi-admin-counter">0 Materi</div>
+                <div class="flex items-center gap-2"><span class="text-[11px] text-slate-400 font-medium hidden sm:inline"><i class="fas fa-arrows-alt mr-1"></i>Tarik kartu untuk mengatur urutan</span><div class="text-xs text-slate-400 font-semibold" id="materi-admin-counter">0 Materi</div></div>
             </div>
             <div id="list-materi-admin" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
@@ -1788,9 +1813,282 @@ try {
 } catch (e) { console.error("Firebase init:", e); }
 
 var allMateriData = {}, allFolderLocksData = {}, allStudyTimeData = {}, allAbsenData = {}, allLaporanData = {}, allChatData = {};
+var allFolderOrderData = [], allFolderMateriOrderData = {}, allHomeMateriOrderData = [];
+window.isDragging = false;
+var allFolderOrderData = [], allFolderMateriOrderData = {}, allHomeMateriOrderData = [];
 var currentView = 'home', currentFolderName = null, curId = '', curJudul = '';
 var activeStudyTimer = null, studySeconds = 0;
 var targetFolderToUnlock = '', pendingUnlockCallback = null;
+
+
+/* ==================== FITUR DRAG-AND-DROP & URUTAN PEMBELAJARAN ==================== */
+window.isDragging = false;
+
+function getSortedFolderKeys(fKeys) {
+    if (!allFolderOrderData || !allFolderOrderData.length) {
+        try {
+            var cached = JSON.parse(localStorage.getItem('custom_folder_order') || '[]');
+            if (cached && cached.length) allFolderOrderData = cached;
+        } catch(e) {}
+    }
+    if (!allFolderOrderData || !allFolderOrderData.length) {
+        return fKeys.slice().sort();
+    }
+    return fKeys.slice().sort(function(a, b) {
+        var idxA = allFolderOrderData.indexOf(a);
+        var idxB = allFolderOrderData.indexOf(b);
+        if (idxA === -1 && idxB === -1) return a.localeCompare(b);
+        if (idxA === -1) return 1;
+        if (idxB === -1) return -1;
+        return idxA - idxB;
+    });
+}
+
+function getSortedMateriList(items, contextKey) {
+    var key = contextKey ? encodeURIComponent(contextKey).replace(/\./g, '%2E') : 'home';
+    var orderArr = allFolderMateriOrderData[key];
+    if (!orderArr || !orderArr.length) {
+        try {
+            var cached = JSON.parse(localStorage.getItem('order_materi_' + key) || '[]');
+            if (cached && cached.length) orderArr = cached;
+        } catch(e) {}
+    }
+
+    return items.slice().sort(function(a, b) {
+        if (orderArr && orderArr.length) {
+            var idxA = orderArr.indexOf(a.id);
+            var idxB = orderArr.indexOf(b.id);
+            if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+            if (idxA !== -1) return -1;
+            if (idxB !== -1) return 1;
+        }
+        var ordA = typeof a.data.order === 'number' ? a.data.order : 999999;
+        var ordB = typeof b.data.order === 'number' ? b.data.order : 999999;
+        if (ordA !== ordB) return ordA - ordB;
+        return (a.data.judul || '').localeCompare(b.data.judul || '');
+    });
+}
+
+function saveFolderOrder(newOrder) {
+    allFolderOrderData = newOrder;
+    try {
+        localStorage.setItem('custom_folder_order', JSON.stringify(newOrder));
+    } catch(e) {}
+    if (db) {
+        db.ref('folderOrder').set(newOrder).catch(function(err) {
+            console.warn('Firebase folderOrder set:', err);
+        });
+    }
+    toast('Urutan alur folder pembelajaran berhasil disimpan!', 'success');
+    renderSidebar();
+}
+
+function saveFolderMateriOrder(folderName, newOrder) {
+    var key = folderName ? encodeURIComponent(folderName).replace(/\./g, '%2E') : 'home';
+    allFolderMateriOrderData[key] = newOrder;
+    try {
+        localStorage.setItem('order_materi_' + key, JSON.stringify(newOrder));
+    } catch(e) {}
+    if (db) {
+        db.ref('folderMateriOrder/' + key).set(newOrder).catch(function(err) {
+            console.warn('Firebase folderMateriOrder set:', err);
+        });
+        newOrder.forEach(function(mid, idx) {
+            if (allMateriData[mid]) {
+                allMateriData[mid].order = idx + 1;
+                db.ref('materi/' + mid + '/order').set(idx + 1);
+            }
+        });
+    }
+    toast('Urutan alur materi pembelajaran berhasil diperbarui!', 'success');
+}
+
+function saveHomeMateriOrder(newOrder) {
+    saveFolderMateriOrder(null, newOrder);
+}
+
+function initHomeFolderSortable() {
+    var grid = document.getElementById('home-folder-grid');
+    if (!grid) return;
+    if (!window.Sortable) { setTimeout(function() { if(window.Sortable) { initHomeFolderSortable(); if(currentFolderName) initFolderMateriSortable(currentFolderName); initHomeMateriSortable(); initAdminMateriSortable(); } }, 300); return; }
+    if (grid._sortable) {
+        try { grid._sortable.destroy(); } catch(e) {}
+    }
+    grid._sortable = new Sortable(grid, {
+        animation: 200,
+        ghostClass: 'sortable-ghost',
+        chosenClass: 'sortable-chosen',
+        dragClass: 'sortable-drag',
+        touchStartThreshold: 4,
+        onStart: function() {
+            window.isDragging = true;
+        },
+        onEnd: function() {
+            setTimeout(function() { window.isDragging = false; }, 150);
+            var items = grid.querySelectorAll('[data-folder-name]');
+            var newOrder = Array.from(items).map(function(el) {
+                return el.getAttribute('data-folder-name');
+            });
+            saveFolderOrder(newOrder);
+            updateFolderTahapBadges();
+        }
+    });
+}
+
+function updateFolderTahapBadges() {
+    var grid = document.getElementById('home-folder-grid');
+    if (!grid) return;
+    var badges = grid.querySelectorAll('.folder-tahap-badge');
+    badges.forEach(function(b, idx) {
+        b.textContent = 'Tahap ' + (idx + 1);
+    });
+}
+
+function initFolderMateriSortable(folderName) {
+    var grid = document.getElementById('folder-materi-grid');
+    if (!grid) return;
+    if (!window.Sortable) { setTimeout(function() { if(window.Sortable) { initHomeFolderSortable(); if(currentFolderName) initFolderMateriSortable(currentFolderName); initHomeMateriSortable(); initAdminMateriSortable(); } }, 300); return; }
+    if (grid._sortable) {
+        try { grid._sortable.destroy(); } catch(e) {}
+    }
+    grid._sortable = new Sortable(grid, {
+        animation: 200,
+        ghostClass: 'sortable-ghost',
+        chosenClass: 'sortable-chosen',
+        dragClass: 'sortable-drag',
+        touchStartThreshold: 4,
+        onStart: function() {
+            window.isDragging = true;
+        },
+        onEnd: function() {
+            setTimeout(function() { window.isDragging = false; }, 150);
+            var items = grid.querySelectorAll('[data-materi-id]');
+            var newOrder = Array.from(items).map(function(el) {
+                return el.getAttribute('data-materi-id');
+            });
+            saveFolderMateriOrder(folderName, newOrder);
+            updateMateriUrutanBadges('folder-materi-grid');
+        }
+    });
+}
+
+function initHomeMateriSortable() {
+    var grid = document.getElementById('home-materi-grid');
+    if (!grid) return;
+    if (!window.Sortable) { setTimeout(function() { if(window.Sortable) { initHomeFolderSortable(); if(currentFolderName) initFolderMateriSortable(currentFolderName); initHomeMateriSortable(); initAdminMateriSortable(); } }, 300); return; }
+    if (grid._sortable) {
+        try { grid._sortable.destroy(); } catch(e) {}
+    }
+    grid._sortable = new Sortable(grid, {
+        animation: 200,
+        ghostClass: 'sortable-ghost',
+        chosenClass: 'sortable-chosen',
+        dragClass: 'sortable-drag',
+        touchStartThreshold: 4,
+        onStart: function() {
+            window.isDragging = true;
+        },
+        onEnd: function() {
+            setTimeout(function() { window.isDragging = false; }, 150);
+            var items = grid.querySelectorAll('[data-materi-id]');
+            var newOrder = Array.from(items).map(function(el) {
+                return el.getAttribute('data-materi-id');
+            });
+            saveHomeMateriOrder(newOrder);
+            updateMateriUrutanBadges('home-materi-grid');
+        }
+    });
+}
+
+function initAdminMateriSortable() {
+    var grid = document.getElementById('list-materi-admin');
+    if (!grid) return;
+    if (!window.Sortable) { setTimeout(function() { if(window.Sortable) { initHomeFolderSortable(); if(currentFolderName) initFolderMateriSortable(currentFolderName); initHomeMateriSortable(); initAdminMateriSortable(); } }, 300); return; }
+    if (grid._sortable) {
+        try { grid._sortable.destroy(); } catch(e) {}
+    }
+    grid._sortable = new Sortable(grid, {
+        animation: 200,
+        ghostClass: 'sortable-ghost',
+        chosenClass: 'sortable-chosen',
+        dragClass: 'sortable-drag',
+        touchStartThreshold: 4,
+        onStart: function() {
+            window.isDragging = true;
+        },
+        onEnd: function() {
+            setTimeout(function() { window.isDragging = false; }, 150);
+            var items = grid.querySelectorAll('[data-materi-id]');
+            var newOrder = Array.from(items).map(function(el) {
+                return el.getAttribute('data-materi-id');
+            });
+            saveFolderMateriOrder('admin', newOrder);
+            toast('Urutan materi di panel trainer berhasil diperbarui!', 'success');
+        }
+    });
+}
+
+function initAdminFolderSortable() {
+    var grid = document.getElementById('list-folder-locks-admin');
+    if (!grid) return;
+    if (!window.Sortable) return;
+    if (grid._sortable) {
+        try { grid._sortable.destroy(); } catch(e) {}
+    }
+    grid._sortable = new Sortable(grid, {
+        animation: 200,
+        ghostClass: 'sortable-ghost',
+        chosenClass: 'sortable-chosen',
+        dragClass: 'sortable-drag',
+        touchStartThreshold: 4,
+        onStart: function() {
+            window.isDragging = true;
+        },
+        onEnd: function() {
+            setTimeout(function() { window.isDragging = false; }, 150);
+            var items = grid.querySelectorAll('[data-folder-name]');
+            var newOrder = Array.from(items).map(function(el) {
+                return el.getAttribute('data-folder-name');
+            });
+            saveFolderOrder(newOrder);
+            toast('Urutan folder di panel trainer diperbarui!', 'success');
+        }
+    });
+}
+
+function updateMateriUrutanBadges(gridId) {
+    var grid = document.getElementById(gridId);
+    if (!grid) return;
+    var badges = grid.querySelectorAll('.materi-urutan-badge');
+    badges.forEach(function(b, idx) {
+        b.textContent = '#' + (idx + 1);
+    });
+}
+
+function initSessionSortable(containerId) {
+    var c = document.getElementById(containerId);
+    if (!c || !window.Sortable) return;
+    if (c._sortable) {
+        try { c._sortable.destroy(); } catch(e) {}
+    }
+    c._sortable = new Sortable(c, {
+        animation: 150,
+        handle: '.drag-handle-sesi',
+        ghostClass: 'sortable-ghost',
+        chosenClass: 'sortable-chosen',
+        onEnd: function() {
+            updateSessionNumbers(containerId);
+        }
+    });
+}
+
+function updateSessionNumbers(containerId) {
+    var rows = document.querySelectorAll('#' + containerId + ' > div');
+    rows.forEach(function(row, idx) {
+        var numBadge = row.querySelector('.sesi-number-badge');
+        if (numBadge) numBadge.textContent = (idx + 1);
+    });
+}
 
 /* ==================== ROLE & USER HELPERS ==================== */
 function getCurrentUser() {
@@ -2119,7 +2417,7 @@ function renderSidebar() {
     });
 
     var h = '<div class="sidebar-nav-item ' + (currentView === 'home' ? 'active' : '') + '" onclick="navTo(\'home\')"><i class="fas fa-home"></i><span>Beranda Materi</span></div>';
-    var fKeys = Object.keys(folders).sort();
+    var fKeys = getSortedFolderKeys(Object.keys(folders));
     if (fKeys.length) {
         h += '<div class="px-5 pt-4 pb-1 text-[10px] font-black uppercase tracking-wider text-slate-400">Kategori & Folder</div>';
         fKeys.forEach(function(fn) {
@@ -2127,7 +2425,7 @@ function renderSidebar() {
             var isUnl = isFolderUnlockedLocally(fn);
             var lockIcon = lock.isLocked ? (isUnl ? ' <i class="fas fa-lock-open text-[9px] text-amber-500"></i>' : ' <i class="fas fa-lock text-[9px] text-rose-500"></i>') : '';
             var active = (currentView === 'folder' && currentFolderName === fn) ? 'active' : '';
-            h += '<div class="sidebar-nav-item ' + active + '" onclick="openFolder(\'' + fn.replace(/'/g, "\\'") + '\')"><i class="fas fa-folder text-amber-500"></i><span class="truncate flex-1">' + fn + lockIcon + '</span><span class="text-[10px] text-slate-400 font-bold">' + folders[fn] + '</span></div>';
+            h += '<div class="sidebar-nav-item ' + active + '" onclick="openFolder(\' ' + fn.replace(/'/g, "\\'") + ' \'.trim())"><i class="fas fa-folder text-amber-500"></i><span class="truncate flex-1">' + fn + lockIcon + '</span><span class="text-[10px] text-slate-400 font-bold">' + folders[fn] + '</span></div>';
         });
     }
 
@@ -2169,24 +2467,43 @@ function renderHomeView() {
 
     var fGrid = document.getElementById('home-folder-grid');
     var fSection = document.getElementById('home-folder-section');
-    var fKeys = Object.keys(folders).sort();
+    var fKeys = getSortedFolderKeys(Object.keys(folders));
 
     if (fKeys.length) {
         fSection.style.display = '';
         document.getElementById('folder-count-label').textContent = fKeys.length + ' Folder' + (u.isTrainer && !u.isSuperAdmin ? ' (Milik Anda)' : '');
-        fGrid.innerHTML = fKeys.map(function(fn) {
+        fGrid.innerHTML = fKeys.map(function(fn, idx) {
             var lock = getFolderLockData(fn);
             var isUnl = isFolderUnlockedLocally(fn);
             var lockBadge = lock.isLocked ? (isUnl ? '<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200"><i class="fas fa-lock-open mr-1"></i>Terbuka</span>' : '<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><i class="fas fa-lock mr-1"></i>Terkunci</span>') : '<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Umum</span>';
             var ownerText = lock.ownerName ? '<span class="text-[10px] text-slate-400 block mt-1"><i class="fas fa-user-tie text-[9px] mr-1"></i>' + lock.ownerName + '</span>' : '';
 
-            return '<div onclick="openFolder(\'' + fn.replace(/'/g, "\\'") + '\')" class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-indigo-400 hover:shadow-lg transition-all cursor-pointer group">' +
-                '<div class="flex items-start justify-between mb-3"><div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform"><i class="fas fa-folder"></i></div>' + lockBadge + '</div>' +
+            return '<div data-folder-name="' + fn.replace(/"/g, '&quot;') + '" onclick="openFolder(\'' + fn.replace(/'/g, "\\'") + '\')" class="bg-white rounded-2xl p-5 border border-slate-200 hover:border-indigo-400 hover:shadow-lg transition-all cursor-pointer group relative">' +
+                '<div class="flex items-start justify-between mb-3">' +
+                    '<div class="flex items-center gap-2.5">' +
+                        '<div class="drag-handle cursor-grab active:cursor-grabbing w-8 h-8 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 flex items-center justify-center transition-colors shadow-2xs" title="Tarik & geser urutan alur folder" onclick="event.stopPropagation()">' +
+                            '<i class="fas fa-grip-vertical text-xs"></i>' +
+                        '</div>' +
+                        '<div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">' +
+                            '<i class="fas fa-folder"></i>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1.5">' +
+                        '<span class="folder-tahap-badge text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Tahap ' + (idx + 1) + '</span>' +
+                        lockBadge +
+                    '</div>' +
+                '</div>' +
                 '<h4 class="font-bold text-sm text-slate-900 group-hover:text-indigo-600 transition-colors uppercase leading-snug line-clamp-1">' + fn + '</h4>' +
                 ownerText +
-                '<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400 font-semibold"><span>' + folders[fn].length + ' Materi</span><i class="fas fa-arrow-right text-[10px] text-indigo-500"></i></div>' +
+                '<div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400 font-semibold">' +
+                    '<span>' + folders[fn].length + ' Materi</span>' +
+                    '<div class="flex items-center gap-1 text-indigo-600 font-bold">' +
+                        '<span>Buka</span><i class="fas fa-arrow-right text-[10px]"></i>' +
+                    '</div>' +
+                '</div>' +
                 '</div>';
         }).join('');
+        setTimeout(initHomeFolderSortable, 50);
     } else {
         fSection.style.display = 'none';
     }
@@ -2195,7 +2512,9 @@ function renderHomeView() {
     var mSection = document.getElementById('home-materi-section');
     if (ungrouped.length) {
         mSection.style.display = '';
-        mGrid.innerHTML = ungrouped.map(function(item) { return renderMateriCard(item.id, item.data); }).join('');
+        var sortedUngrouped = getSortedMateriList(ungrouped, 'home');
+        mGrid.innerHTML = sortedUngrouped.map(function(item, idx) { return renderMateriCard(item.id, item.data, idx + 1); }).join('');
+        setTimeout(initHomeMateriSortable, 50);
     } else {
         mSection.style.display = 'none';
     }
@@ -2204,6 +2523,7 @@ function renderHomeView() {
 }
 
 function openFolder(folderName) {
+    if (window.isDragging) return;
     if (!canUserSeeFolder(folderName)) {
         toast('Akses Ditolak: Folder ini privat milik trainer lain!', 'error');
         return;
@@ -2270,7 +2590,6 @@ function renderFolderView(folderName) {
         btnRelock.style.display = 'none';
     }
 
-    // Hanya trainer pemilik atau superadmin yang boleh mengatur kata sandi
     if (canTrainerManageFolder(folderName)) {
         btnManage.style.display = '';
     } else {
@@ -2288,8 +2607,10 @@ function renderFolderView(folderName) {
 
     var grid = document.getElementById('folder-materi-grid');
     if (list.length) {
-        grid.innerHTML = list.map(function(item) { return renderMateriCard(item.id, item.data); }).join('');
+        var sortedList = getSortedMateriList(list, folderName);
+        grid.innerHTML = sortedList.map(function(item, idx) { return renderMateriCard(item.id, item.data, idx + 1); }).join('');
         document.getElementById('empty-folder').style.display = 'none';
+        setTimeout(function() { initFolderMateriSortable(folderName); }, 50);
     } else {
         grid.innerHTML = '';
         document.getElementById('empty-folder').style.display = '';
@@ -2349,7 +2670,7 @@ function submitManageFolderLock(e) {
     });
 }
 
-function renderMateriCard(id, m) {
+function renderMateriCard(id, m, orderIndex) {
     var u = getCurrentUser();
     var sesiTotal = (m.sesi || []).length;
     var userSelesai = ((m.selesaiSesi || {})[u.nup] || {});
@@ -2359,12 +2680,22 @@ function renderMateriCard(id, m) {
 
     var isRestricted = m.accessType === 'restricted' || (Array.isArray(m.allowedPeserta) && m.allowedPeserta.length > 0);
     var restrictedPill = isRestricted ? '<span class="bg-violet-600/90 backdrop-blur-md px-2 py-0.5 rounded-full text-[9px] font-black text-white uppercase flex items-center gap-1 shadow-sm"><i class="fas fa-user-check text-[8px]"></i>Khusus</span>' : '';
+    var orderBadgeText = typeof orderIndex === 'number' ? ('#' + orderIndex) : (m.order ? ('#' + m.order) : '');
 
-    return '<div onclick="openLearningMateri(\'' + id + '\')" class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl hover:border-indigo-400 transition-all cursor-pointer group">' +
+    return '<div data-materi-id="' + id + '" onclick="openLearningMateri(\'' + id + '\')" class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl hover:border-indigo-400 transition-all cursor-pointer group relative">' +
         '<div class="relative h-40 bg-gradient-to-tr from-slate-900 via-indigo-950 to-slate-900 overflow-hidden">' +
         bgImg +
         '<div class="absolute inset-0 card-gradient"></div>' +
-        '<div class="absolute top-3 left-3 flex items-center gap-1.5"><div class="bg-white/20 backdrop-blur-md px-2.5 py-0.5 rounded-full text-[10px] font-black text-white uppercase">' + (m.folder || 'Umum') + '</div>' + restrictedPill + '</div>' +
+        '<div class="absolute top-3 left-3 right-3 flex items-center justify-between z-10">' +
+            '<div class="flex items-center gap-1.5">' +
+                '<div class="bg-white/20 backdrop-blur-md px-2.5 py-0.5 rounded-full text-[10px] font-black text-white uppercase">' + (m.folder || 'Umum') + '</div>' +
+                restrictedPill +
+            '</div>' +
+            '<div class="drag-handle cursor-grab active:cursor-grabbing px-2.5 py-1 rounded-xl bg-slate-950/75 hover:bg-indigo-600 text-white text-[10px] font-black uppercase backdrop-blur-md transition-colors flex items-center gap-1.5 shadow-sm" title="Tarik & geser untuk mengubah urutan pembelajaran" onclick="event.stopPropagation()">' +
+                '<i class="fas fa-grip-vertical text-[10px] text-indigo-300"></i>' +
+                '<span class="materi-urutan-badge">' + orderBadgeText + '</span>' +
+            '</div>' +
+        '</div>' +
         '<div class="absolute bottom-3 left-3 right-3"><h4 class="text-white font-black text-sm uppercase leading-tight line-clamp-2 drop-shadow-md">' + (m.judul || 'Tanpa Judul') + '</h4></div>' +
         '</div>' +
         '<div class="p-4">' +
@@ -2374,8 +2705,8 @@ function renderMateriCard(id, m) {
         '</div>';
 }
 
-/* ==================== LEARNING & SESSION ==================== */
 function openLearningMateri(id) {
+    if (window.isDragging) return;
     var m = allMateriData[id];
     if (!m) return;
     if (!canUserSeeMateri(m)) {
@@ -2440,14 +2771,9 @@ function renderSesiLearning(m) {
     document.getElementById('progress-text').textContent = doneCount + '/' + list.length + ' Sesi (' + pct + '%)';
     document.getElementById('progress-bar').style.width = pct + '%';
 
-    var btnLapor = document.getElementById('btn-lapor');
-    if (pct === 100 && list.length > 0) {
-        btnLapor.disabled = false;
-        btnLapor.className = 'w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-2xl font-black uppercase text-xs tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer';
-    } else {
-        btnLapor.disabled = true;
-        btnLapor.className = 'w-full bg-slate-300 text-slate-500 py-3.5 rounded-2xl font-black uppercase text-xs tracking-wider flex items-center justify-center gap-2 transition-all cursor-not-allowed';
-    }
+    var currentTotal = previousAccumulatedStudySeconds + activeSessionStudySeconds;
+    var targetSec = getMateriTargetSeconds(curId);
+    evaluasiKelulusanMateri(m, currentTotal, targetSec);
 }
 
 function toggleSesiDone(mid, idx) {
@@ -2472,13 +2798,130 @@ function backFromLearning() {
     navTo(currentFolderName ? 'folder' : 'home', currentFolderName);
 }
 
+var TARGET_MIN_STUDY_SECONDS = 8 * 3600; // 8 Jam = 28.800 detik
+var previousAccumulatedStudySeconds = 0;
+var activeSessionStudySeconds = 0;
+var lastSyncedSessionSeconds = 0;
+
+function formatHMS(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function getMateriTargetSeconds(mid) {
+    var m = (allMateriData && allMateriData[mid]) || {};
+    var jam = Number(m.targetDurasiJam) || 8;
+    return jam * 3600;
+}
+
+function updateStudyTimeUI(totalSec, targetSec) {
+    var textEl = document.getElementById('durasi-akumulasi-text');
+    var badgeEl = document.getElementById('durasi-status-badge');
+    var barEl = document.getElementById('durasi-progress-bar');
+    var sisaEl = document.getElementById('durasi-sisa-text');
+    var pctEl = document.getElementById('durasi-pct-text');
+    var headerTimerEl = document.getElementById('timer-text');
+
+    var pct = Math.min(100, Math.round((totalSec / targetSec) * 100));
+    var isPassed = totalSec >= targetSec;
+
+    if (headerTimerEl) {
+        headerTimerEl.textContent = formatHMS(totalSec);
+    }
+    if (textEl) {
+        textEl.textContent = formatHMS(totalSec) + ' / ' + formatHMS(targetSec);
+    }
+    if (barEl) {
+        barEl.style.width = pct + '%';
+        if (isPassed) {
+            barEl.className = 'h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500';
+        } else {
+            barEl.className = 'h-full bg-gradient-to-r from-amber-500 via-indigo-600 to-emerald-500 rounded-full transition-all duration-500';
+        }
+    }
+    if (pctEl) {
+        pctEl.textContent = pct + '% ' + (isPassed ? '(Memenuhi Target 8 Jam)' : 'Terpenuhi');
+    }
+    if (badgeEl) {
+        if (isPassed) {
+            badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1';
+            badgeEl.innerHTML = '<i class="fas fa-check-circle text-emerald-600"></i> Memenuhi 8 Jam';
+        } else {
+            var diff = targetSec - totalSec;
+            var rH = Math.floor(diff / 3600);
+            var rM = Math.floor((diff % 3600) / 60);
+            badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1';
+            badgeEl.innerHTML = '<i class="fas fa-clock text-amber-600"></i> Kurang ' + rH + 'j ' + rM + 'm';
+        }
+    }
+    if (sisaEl) {
+        if (isPassed) {
+            sisaEl.innerHTML = '<i class="fas fa-check-circle text-emerald-600 text-[11px]"></i><span class="text-emerald-700 font-bold">Target durasi belajar minimal 8 jam telah terpenuhi!</span>';
+        } else {
+            var diff = targetSec - totalSec;
+            var rH = Math.floor(diff / 3600);
+            var rM = Math.floor((diff % 3600) / 60);
+            var rS = diff % 60;
+            sisaEl.innerHTML = '<i class="fas fa-info-circle text-indigo-500 text-[10px]"></i><span>Sisa durasi yang harus dipenuhi: <b>' + rH + ' jam ' + rM + ' menit ' + rS + ' detik</b></span>';
+        }
+    }
+}
+
+function syncStudyProgressToFirebase(mid) {
+    if (!mid || !db) return;
+    var u = getCurrentUser();
+    if (!u.nup) return;
+    var delta = activeSessionStudySeconds - lastSyncedSessionSeconds;
+    if (delta <= 0) return;
+
+    lastSyncedSessionSeconds = activeSessionStudySeconds;
+    db.ref('studyTime/' + mid + '/' + u.nup).transaction(function(curr) {
+        if (!curr) {
+            return {
+                nama: u.nama,
+                nup: u.nup,
+                unit: u.unit,
+                role: u.role,
+                totalDetik: delta,
+                sesiCount: 1,
+                lastSeen: firebase.database.ServerValue.TIMESTAMP
+            };
+        }
+        curr.totalDetik = (curr.totalDetik || 0) + delta;
+        curr.lastSeen = firebase.database.ServerValue.TIMESTAMP;
+        return curr;
+    });
+}
+
 function startStudyTimer(mid) {
     stopStudyTimer();
-    studySeconds = 0;
+    var u = getCurrentUser();
+    var existingRecord = (allStudyTimeData[mid] && allStudyTimeData[mid][u.nup]) || {};
+    previousAccumulatedStudySeconds = Number(existingRecord.totalDetik) || 0;
+    activeSessionStudySeconds = 0;
+    lastSyncedSessionSeconds = 0;
+
+    var targetSec = getMateriTargetSeconds(mid);
+    updateStudyTimeUI(previousAccumulatedStudySeconds, targetSec);
+
     activeStudyTimer = setInterval(function() {
-        studySeconds++;
-        var h = Math.floor(studySeconds / 3600), m = Math.floor((studySeconds % 3600) / 60), s = studySeconds % 60;
-        document.getElementById('timer-text').textContent = String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+        activeSessionStudySeconds++;
+        var currentTotal = previousAccumulatedStudySeconds + activeSessionStudySeconds;
+        updateStudyTimeUI(currentTotal, targetSec);
+
+        // Update progress & validasi tombol lapor selesai
+        var m = allMateriData[mid];
+        if (m) {
+            evaluasiKelulusanMateri(m, currentTotal, targetSec);
+        }
+
+        // Auto sync ke Firebase setiap 15 detik
+        if (activeSessionStudySeconds % 15 === 0) {
+            syncStudyProgressToFirebase(mid);
+        }
     }, 1000);
 }
 
@@ -2486,18 +2929,57 @@ function stopStudyTimer() {
     if (activeStudyTimer) {
         clearInterval(activeStudyTimer);
         activeStudyTimer = null;
-        if (curId && studySeconds > 5) {
-            var u = getCurrentUser();
-            db.ref('studyTime/' + curId + '/' + u.nup).transaction(function(c) {
-                if (!c) return { nama: u.nama, unit: u.unit, totalDetik: studySeconds, sesiCount: 1, lastSeen: firebase.database.ServerValue.TIMESTAMP };
-                c.totalDetik = (c.totalDetik || 0) + studySeconds;
-                c.sesiCount = (c.sesiCount || 0) + 1;
-                c.lastSeen = firebase.database.ServerValue.TIMESTAMP;
-                return c;
-            });
+        if (curId && (activeSessionStudySeconds - lastSyncedSessionSeconds) > 0) {
+            syncStudyProgressToFirebase(curId);
         }
     }
 }
+
+function evaluasiKelulusanMateri(m, totalSec, targetSec) {
+    var u = getCurrentUser();
+    var list = m.sesi || [];
+    var us = (m.selesaiSesi || {})[u.nup] || {};
+    var doneCount = 0;
+    list.forEach(function(s, idx) { if (us[idx]) doneCount++; });
+
+    var isSesiDone = (list.length > 0 && doneCount === list.length);
+    var isTimeDone = totalSec >= targetSec;
+    var canComplete = (isSesiDone && isTimeDone) || u.isTrainer;
+
+    var statusBox = document.getElementById('status-belajar');
+    var btnLapor = document.getElementById('btn-lapor');
+
+    if (statusBox) {
+        if (isSesiDone && isTimeDone) {
+            statusBox.className = 'text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl flex items-start gap-2.5';
+            statusBox.innerHTML = '<i class="fas fa-check-circle text-emerald-600 text-base mt-0.5"></i><div><p class="font-black uppercase">Seluruh Persyaratan Terpenuhi!</p><p class="text-[11px] text-emerald-700 mt-0.5">Semua sesi pembelajaran telah selesai dan durasi belajar minimal 8 jam (' + formatHMS(totalSec) + ') telah tercapai. Klik tombol di bawah untuk konfirmasi penyelesaian materi.</p></div>';
+        } else if (isSesiDone && !isTimeDone) {
+            var diff = targetSec - totalSec;
+            var rH = Math.floor(diff / 3600), rM = Math.floor((diff % 3600) / 60);
+            statusBox.className = 'text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 p-3.5 rounded-2xl flex items-start gap-2.5';
+            statusBox.innerHTML = '<i class="fas fa-hourglass-half text-amber-600 text-base mt-0.5"></i><div><p class="font-black uppercase">Menunggu Pemenuhan Durasi Belajar Minimal 8 Jam:</p><p class="text-[11px] text-amber-700 mt-0.5">Semua sesi telah selesai, namun waktu belajar Anda saat ini <b>' + formatHMS(totalSec) + '</b>. Silakan lanjutkan menyimak materi hingga mencapai 8 jam (kurang ' + rH + ' jam ' + rM + ' menit).</p></div>';
+        } else if (!isSesiDone && isTimeDone) {
+            statusBox.className = 'text-xs font-bold text-sky-800 bg-sky-50 border border-sky-200 p-3.5 rounded-2xl flex items-start gap-2.5';
+            statusBox.innerHTML = '<i class="fas fa-tasks text-sky-600 text-base mt-0.5"></i><div><p class="font-black uppercase">Durasi 8 Jam Terpenuhi - Selesaikan Sesi Materi:</p><p class="text-[11px] text-sky-700 mt-0.5">Durasi minimal 8 jam telah tercapai (' + formatHMS(totalSec) + '). Lengkapi ' + (list.length - doneCount) + ' sesi materi yang tersisa hingga 100% untuk menyelesaikan materi.</p></div>';
+        } else {
+            statusBox.className = 'text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 p-3.5 rounded-2xl flex items-start gap-2.5';
+            statusBox.innerHTML = '<i class="fas fa-info-circle text-indigo-600 text-base mt-0.5"></i><div><p class="font-black uppercase text-slate-900">Persyaratan Kelulusan Materi:</p><ul class="list-disc list-inside text-[11px] text-slate-600 mt-1 space-y-0.5"><li>Selesaikan seluruh sesi materi (' + doneCount + '/' + list.length + ' sesi)</li><li>Penuhi waktu pembelajaran minimal 8 jam (' + formatHMS(totalSec) + ' / ' + formatHMS(targetSec) + ')</li></ul></div>';
+        }
+    }
+
+    if (btnLapor) {
+        if (canComplete) {
+            btnLapor.disabled = false;
+            btnLapor.className = 'w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition-all cursor-pointer';
+            btnLapor.innerHTML = '<i class="fas fa-check-circle text-sm"></i> Konfirmasi Penyelesaian Materi (Syarat 8 Jam Terpenuhi)';
+        } else {
+            btnLapor.disabled = true;
+            btnLapor.className = 'w-full bg-slate-200 text-slate-400 py-4 rounded-2xl font-black uppercase text-xs tracking-wider flex items-center justify-center gap-2 transition-all cursor-not-allowed border border-slate-300';
+            btnLapor.innerHTML = '<i class="fas fa-lock text-xs"></i> Belum Memenuhi Syarat (Harus 100% Sesi & Minimal 8 Jam Belajar)';
+        }
+    }
+}
+
 
 function loadChat(mid) {
     db.ref('chat/' + mid).limitToLast(50).on('value', function(s) {
@@ -2553,7 +3035,6 @@ function renderAdminMateri() {
     var grid = document.getElementById('list-materi-admin');
     var keys = Object.keys(allMateriData);
 
-    // Konfigurasi dropdown filter berdasarkan peran
     if (filterEl) {
         if (u.isSuperAdmin) {
             filterEl.style.display = '';
@@ -2571,26 +3052,29 @@ function renderAdminMateri() {
         }
     }
 
-    var filtered = keys.filter(function(mid) {
+    var filteredKeys = keys.filter(function(mid) {
         var m = allMateriData[mid];
         if (u.isSuperAdmin) {
             if (!scope || scope === 'all') return true;
             return m.ownerTrainerId === scope || getFolderLockData(m.folder || '').ownerNup === scope;
         } else {
-            // Trainer biasa: HANYA materinya sendiri!
             return canTrainerManageMateri(m);
         }
     });
 
-    document.getElementById('materi-admin-counter').textContent = filtered.length + ' Materi Ditampilkan';
+    var filteredItems = filteredKeys.map(function(mid) { return { id: mid, data: allMateriData[mid] }; });
+    var sortedAdminItems = getSortedMateriList(filteredItems, 'admin');
 
-    if (!filtered.length) {
+    document.getElementById('materi-admin-counter').textContent = sortedAdminItems.length + ' Materi Ditampilkan';
+
+    if (!sortedAdminItems.length) {
         grid.innerHTML = '<div class="col-span-full text-center py-12 bg-white rounded-3xl border border-slate-200 p-8"><p class="text-xs font-bold text-slate-400">Tidak ada materi yang dibuat oleh akun ' + u.nama + '.</p></div>';
         return;
     }
 
-    grid.innerHTML = filtered.map(function(mid) {
-        var m = allMateriData[mid];
+    grid.innerHTML = sortedAdminItems.map(function(item, idx) {
+        var mid = item.id;
+        var m = item.data;
         var isOwner = canTrainerManageMateri(m);
         var ownerTag = m.ownerTrainerName ? ('Oleh: ' + m.ownerTrainerName) : 'Belum Ditentukan';
         var targetTag = (m.targetRole || 'semua').toUpperCase();
@@ -2605,13 +3089,21 @@ function renderAdminMateri() {
               '<button onclick="hapusMateri(\'' + mid + '\')" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-xl transition-colors" title="Hapus"><i class="fas fa-trash-alt"></i></button>'
             : '<span class="text-[10px] text-slate-400 font-bold italic py-2">Hanya dapat dikelola oleh pemilik</span>';
 
-        return '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">' +
-            '<div class="flex items-center justify-between text-[10px] font-bold"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">' + (m.folder || 'Tanpa Folder') + '</span><span class="px-2 py-0.5 rounded-full ' + (isOwner ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500') + '">' + (isOwner ? 'Materi Saya' : ownerTag) + '</span></div>' +
+        return '<div data-materi-id="' + mid + '" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 group hover:border-indigo-300 transition-all cursor-pointer">' +
+            '<div class="flex items-center justify-between text-[10px] font-bold">' +
+                '<div class="flex items-center gap-2">' +
+                    '<span class="drag-handle cursor-grab active:cursor-grabbing w-7 h-7 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 flex items-center justify-center transition-colors" title="Tarik & geser untuk mengatur urutan alur materi"><i class="fas fa-grip-vertical text-xs"></i></span>' +
+                    '<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">#' + (idx + 1) + '</span>' +
+                    '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">' + (m.folder || 'Tanpa Folder') + '</span>' +
+                '</div>' +
+                '<span class="px-2 py-0.5 rounded-full ' + (isOwner ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500') + '">' + (isOwner ? 'Materi Saya' : ownerTag) + '</span>' +
+            '</div>' +
             '<h4 class="font-bold text-sm text-slate-800 line-clamp-1">' + m.judul + '</h4>' +
             '<div class="flex items-center justify-between text-[10px] text-slate-400"><span>' + (m.sesi || []).length + ' Sesi</span>' + accessBadge + '</div>' +
             '<div class="pt-2 border-t border-slate-100 flex items-center gap-2">' + actionBtns + '</div>' +
             '</div>';
     }).join('');
+    setTimeout(initAdminMateriSortable, 50);
 }
 
 function renderFolderLocksAdmin() {
@@ -2622,26 +3114,32 @@ function renderFolderLocksAdmin() {
         var m = allMateriData[mid];
         if (m.folder && m.folder.trim()) {
             var fn = m.folder.trim();
-            // Hanya folder yang berhak dilihat oleh trainer ini
             if (canUserSeeFolder(fn)) {
                 folders[fn] = (folders[fn] || 0) + 1;
             }
         }
     });
 
-    var fKeys = Object.keys(folders).sort();
+    var fKeys = getSortedFolderKeys(Object.keys(folders));
     if (!fKeys.length) {
         grid.innerHTML = '<p class="text-xs text-slate-400 p-4">Belum ada folder yang dibuat oleh akun ' + u.nama + '.</p>';
         return;
     }
 
-    grid.innerHTML = fKeys.map(function(fn) {
+    grid.innerHTML = fKeys.map(function(fn, idx) {
         var lock = getFolderLockData(fn);
         var isOwner = canTrainerManageFolder(fn);
         var pwdMasked = lock.password ? (isOwner ? lock.password : '•••••• (Privat)') : 'Tidak ada password';
 
-        return '<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">' +
-            '<div class="flex items-center justify-between"><div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg"><i class="fas fa-folder"></i></div><span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase ' + (lock.isLocked ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200') + '">' + (lock.isLocked ? 'TERKUNCI' : 'TERBUKA') + '</span></div>' +
+        return '<div data-folder-name="' + fn.replace(/"/g, '&quot;') + '" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 group hover:border-indigo-300 transition-all cursor-pointer">' +
+            '<div class="flex items-center justify-between">' +
+                '<div class="flex items-center gap-2">' +
+                    '<span class="drag-handle cursor-grab active:cursor-grabbing w-7 h-7 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 flex items-center justify-center transition-colors" title="Tarik & geser urutan folder"><i class="fas fa-grip-vertical text-xs"></i></span>' +
+                    '<div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-base"><i class="fas fa-folder"></i></div>' +
+                    '<span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">Tahap ' + (idx + 1) + '</span>' +
+                '</div>' +
+                '<span class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase ' + (lock.isLocked ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200') + '">' + (lock.isLocked ? 'TERKUNCI' : 'TERBUKA') + '</span>' +
+            '</div>' +
             '<h4 class="font-bold text-sm text-slate-800 truncate">' + fn + '</h4>' +
             '<p class="text-[10px] text-slate-400">Pemilik: <b class="text-slate-600">' + (lock.ownerName || 'Belum Ditentukan') + '</b></p>' +
             '<div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs font-mono font-bold text-slate-700 flex items-center justify-between"><span class="text-[10px] text-slate-400">Sandi:</span><span>' + pwdMasked + '</span></div>' +
@@ -2652,6 +3150,7 @@ function renderFolderLocksAdmin() {
             '</div>' +
             '</div>';
     }).join('');
+    setTimeout(initAdminFolderSortable, 50);
 }
 
 /* ==================== PEMILIHAN AKSES PESERTA SECARA MANUAL ==================== */
@@ -3165,17 +3664,22 @@ function bukaModalTambahMateri() {
     var sInp = document.getElementById('add-peserta-search');
     if (sInp) sInp.value = '';
 
+    initSessionSortable('add-sessions');
     bukaModal('modal-tambah');
 }
 
 function tambahSesiInput(cid) {
     var c = document.getElementById(cid);
     var div = document.createElement('div');
-    div.className = 'flex gap-2 items-center';
-    div.innerHTML = '<input type="text" placeholder="Judul Sesi" class="sesi-judul flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50 outline-none focus:border-indigo-600">' +
-        '<input type="url" placeholder="Link Sesi (Opsional)" class="sesi-link flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50 outline-none focus:border-indigo-600">' +
-        '<button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700 p-2"><i class="fas fa-trash-alt text-xs"></i></button>';
+    div.className = 'flex gap-2 items-center bg-slate-50/80 p-2 rounded-xl border border-slate-200/70 group';
+    div.innerHTML = '<span class="drag-handle-sesi cursor-grab active:cursor-grabbing text-slate-400 hover:text-indigo-600 p-1.5 rounded transition-colors" title="Tarik urutan sesi"><i class="fas fa-grip-vertical text-xs"></i></span>' +
+        '<span class="sesi-number-badge w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">1</span>' +
+        '<input type="text" placeholder="Judul Sesi" class="sesi-judul flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-indigo-600 font-medium">' +
+        '<input type="url" placeholder="Link Sesi (Opsional)" class="sesi-link flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:border-indigo-600">' +
+        '<button type="button" onclick="this.parentElement.remove(); updateSessionNumbers(\'' + cid + '\');" class="text-rose-500 hover:text-rose-700 p-2"><i class="fas fa-trash-alt text-xs"></i></button>';
     c.appendChild(div);
+    updateSessionNumbers(cid);
+    initSessionSortable(cid);
 }
 
 function onAddFolderChanged() {
@@ -3198,6 +3702,7 @@ function simpanMateriBaru() {
     var fp = document.getElementById('input-add-folder-pwd').value.trim();
     var tr = document.getElementById('input-target-role').value;
     var img = document.getElementById('input-gambar-url').value.trim();
+    var durasiJam = Number((document.getElementById('input-durasi-jam') || {}).value) || 8;
 
     if (!j) { toast('Judul materi wajib diisi!', 'error'); return; }
 
@@ -3270,6 +3775,8 @@ function bukaModalEditMateri(id) {
     document.getElementById('edit-target-role').value = m.targetRole || 'semua';
     document.getElementById('edit-gambar-url').value = m.gambar || '';
     document.getElementById('edit-hidden').checked = !!m.hidden;
+    var durasiInp = document.getElementById('edit-durasi-jam');
+    if (durasiInp) durasiInp.value = m.targetDurasiJam || 8;
 
     // Load peserta selection
     var mode = m.accessType || ((m.allowedPeserta && m.allowedPeserta.length > 0) ? 'restricted' : 'all');
@@ -3297,6 +3804,7 @@ function bukaModalEditMateri(id) {
         last.querySelector('.sesi-judul').value = s.judul || '';
         last.querySelector('.sesi-link').value = s.link || '';
     });
+    initSessionSortable('edit-sessions');
     bukaModal('modal-edit');
 }
 
@@ -3314,6 +3822,7 @@ function simpanEditMateri() {
     var tr = document.getElementById('edit-target-role').value;
     var img = document.getElementById('edit-gambar-url').value.trim();
     var hid = document.getElementById('edit-hidden').checked;
+    var durasiJam = Number((document.getElementById('edit-durasi-jam') || {}).value) || 8;
 
     var sesi = [];
     document.querySelectorAll('#edit-sessions > div').forEach(function(row) {
@@ -3489,20 +3998,63 @@ function renderWaktu() {
     var rows = [];
     Object.keys(allStudyTimeData).forEach(function(mid) {
         var m = allMateriData[mid] || {};
+        var targetSec = (Number(m.targetDurasiJam) || 8) * 3600;
         Object.keys(allStudyTimeData[mid]).forEach(function(nup) {
             var d = allStudyTimeData[mid][nup];
-            rows.push({ mid: mid, nup: nup, nama: d.nama, unit: d.unit, total: d.totalDetik || 0, sesi: d.sesiCount || 0, judul: m.judul || mid });
+            var tot = Number(d.totalDetik) || 0;
+            rows.push({
+                mid: mid,
+                nup: nup,
+                nama: d.nama,
+                unit: d.unit,
+                total: tot,
+                targetSec: targetSec,
+                targetJam: Number(m.targetDurasiJam) || 8,
+                sesi: d.sesiCount || 1,
+                judul: m.judul || mid
+            });
         });
     });
+
     if (!rows.length) {
-        c.innerHTML = '<p class="text-center text-xs text-slate-400 py-8">Belum ada data histori waktu.</p>';
+        c.innerHTML = '<p class="text-center text-xs text-slate-400 py-8">Belum ada data histori waktu belajar.</p>';
         return;
     }
+
+    rows.sort(function(a, b) { return b.total - a.total; });
+
     c.innerHTML = rows.map(function(r) {
-        var m = Math.floor(r.total / 60), s = r.total % 60;
-        return '<div class="p-4 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-3">' +
-            '<div><p class="font-bold text-sm text-slate-800">' + r.nama + ' (' + r.nup + ')</p><p class="text-[10px] text-indigo-600 font-bold">' + r.judul + '</p></div>' +
-            '<div class="text-right"><p class="font-black text-sm text-slate-900">' + m + ' mnt ' + s + ' dtk</p><p class="text-[10px] text-slate-400">' + r.sesi + ' sesi dibuka</p></div>' +
+        var h = Math.floor(r.total / 3600);
+        var m = Math.floor((r.total % 3600) / 60);
+        var s = r.total % 60;
+        var pct = Math.min(100, Math.round((r.total / r.targetSec) * 100));
+        var isPassed = r.total >= r.targetSec;
+
+        var statusBadge = isPassed
+            ? '<span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1"><i class="fas fa-check-circle text-emerald-600"></i> Memenuhi 8 Jam (' + pct + '%)</span>'
+            : '<span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1"><i class="fas fa-clock text-amber-600"></i> Belum 8 Jam (' + pct + '%)</span>';
+
+        return '<div class="p-4 rounded-2xl bg-white border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-indigo-300 transition-colors">' +
+            '<div class="space-y-1">' +
+                '<div class="flex items-center gap-2">' +
+                    '<span class="font-bold text-sm text-slate-900">' + r.nama + '</span>' +
+                    '<span class="text-xs font-mono font-bold text-slate-400">(' + r.nup + ')</span>' +
+                    '<span class="text-[10px] text-slate-400">• ' + (r.unit || '-') + '</span>' +
+                '</div>' +
+                '<p class="text-xs text-indigo-600 font-bold flex items-center gap-1.5"><i class="fas fa-book-open text-[10px]"></i> ' + r.judul + '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-4 flex-wrap md:flex-nowrap justify-between md:justify-end">' +
+                '<div class="text-right">' +
+                    '<p class="font-mono font-black text-sm text-slate-900">' + String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0') + ' <span class="text-xs text-slate-400 font-normal">/ ' + String(r.targetJam).padStart(2,'0') + ':00:00</span></p>' +
+                    '<p class="text-[10px] text-slate-400 font-medium">' + h + ' Jam ' + m + ' Menit ' + s + ' Detik</p>' +
+                '</div>' +
+                '<div class="flex flex-col items-end gap-1 min-w-[140px]">' +
+                    statusBadge +
+                    '<div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">' +
+                        '<div class="h-full ' + (isPassed ? 'bg-emerald-500' : 'bg-amber-500') + ' rounded-full" style="width:' + pct + '%"></div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
             '</div>';
     }).join('');
 }
@@ -3543,17 +4095,40 @@ function downloadExcelNilai() {
 function downloadExcelWaktu() {
     var rs = [];
     Object.keys(allStudyTimeData).forEach(function(mid) {
-        var mj = (allMateriData[mid] || {}).judul || mid;
+        var m = allMateriData[mid] || {};
+        var mj = m.judul || mid;
+        var targetSec = (Number(m.targetDurasiJam) || 8) * 3600;
         Object.keys(allStudyTimeData[mid]).forEach(function(nup) {
             var d = allStudyTimeData[mid][nup];
-            rs.push({ Nama: d.nama, NUP: nup, Unit: d.unit, Materi: mj, 'Total Detik': d.totalDetik || 0, Sesi: d.sesiCount || 0 });
+            var tot = Number(d.totalDetik) || 0;
+            var h = Math.floor(tot / 3600);
+            var min = Math.floor((tot % 3600) / 60);
+            var sec = tot % 60;
+            var isPassed = tot >= targetSec;
+            var pct = Math.round((tot / targetSec) * 100);
+
+            rs.push({
+                'Nama Pegawai': d.nama,
+                'NUP': nup,
+                'Unit Kerja': d.unit || '-',
+                'Kategori': (d.role || 'umum').toUpperCase(),
+                'Judul Materi': mj,
+                'Durasi Format': String(h).padStart(2,'0') + ':' + String(min).padStart(2,'0') + ':' + String(sec).padStart(2,'0'),
+                'Total Waktu (Jam/Mnt)': h + ' Jam ' + min + ' Menit',
+                'Total Detik': tot,
+                'Target Minimal': '8 Jam (28.800 Detik)',
+                'Status Target 8 Jam': isPassed ? 'MEMENUHI (LULUS)' : 'BELUM MEMENUHI',
+                'Persentase Target': pct + '%',
+                'Jumlah Sesi Dibuka': d.sesiCount || 1,
+                'Waktu Update Terakhir': d.lastSeen ? new Date(d.lastSeen).toLocaleString('id-ID') : '-'
+            });
         });
     });
     if (!rs.length) { toast('Tidak ada data waktu.', 'warn'); return; }
     var ws = XLSX.utils.json_to_sheet(rs), wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Waktu');
-    XLSX.writeFile(wb, 'Waktu_BKI_Classroom.xlsx');
-    toast('Excel Waktu diunduh!', 'success');
+    XLSX.utils.book_append_sheet(wb, ws, 'Histori Waktu 8 Jam');
+    XLSX.writeFile(wb, 'Histori_Waktu_Belajar_8Jam_PPSDM.xlsx');
+    toast('Excel Histori Waktu Belajar (8 Jam) berhasil diunduh!', 'success');
 }
 
 /* ==================== UTILS ==================== */
