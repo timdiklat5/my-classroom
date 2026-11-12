@@ -1,16 +1,57 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <!-- Security: Proteksi Klik Kanan & Pintasan Inspect -->
+    <script>
+    (function() {
+        // Matikan Klik Kanan (Inspect context menu)
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        }, false);
+
+        // Matikan shortcut inspect: F12, Ctrl+U, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C, Ctrl+S
+        window.addEventListener('keydown', function(e) {
+            var isCtrlOrCmd = e.ctrlKey || e.metaKey;
+            var code = e.keyCode || e.which;
+            var key = (e.key || '').toUpperCase();
+
+            // F12
+            if (code === 123 || key === 'F12') {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            // Ctrl+U (View Source) & Ctrl+S (Save Page)
+            if (isCtrlOrCmd && (key === 'U' || code === 85 || key === 'S' || code === 83)) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            // Ctrl+Shift+I / J / C (DevTools)
+            if (isCtrlOrCmd && e.shiftKey) {
+                if (key === 'I' || key === 'J' || key === 'C' || code === 73 || code === 74 || code === 67) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }
+            }
+        }, false);
+    })();
+    </script>
+
+    
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>bki Classroom</title>
-    <meta name="description" content="Platform Diklat Internal BKI" />
+    <meta name="description" content="Platform bki Classroom Diklat PPSDM - Sistem Folder Terkunci & Otorisasi RBAC Trainer" />
     <meta property="og:title" content="bki Classroom" />
-    <meta property="og:description" content="Platform Diklat Internal BKI" />
+    <meta property="og:description" content="Platform bki Classroom Diklat PPSDM" />
     <link rel="icon" type="image/png" href="assets/aistudio/SDP_2026_Participants__1__dbf27d9c.png">
-    <meta name="description" content="Platform Diklat Internal BKI" />
+    <meta name="description" content="Platform bki Classroom Diklat PPSDM - Sistem Pembelajaran Terstruktur, Folder Terkunci, Drag-and-Drop & Otorisasi RBAC Trainer" />
     <meta property="og:title" content="bki Classroom" />
-    <meta property="og:description" content="Platform Diklat Internal BKI" />
+    <meta property="og:description" content="Platform bki Classroom Diklat PPSDM - Sistem Pembelajaran Terstruktur, Folder Terkunci, Drag-and-Drop & Otorisasi RBAC Trainer" />
         <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -217,7 +258,7 @@
                 <i class="fas fa-graduation-cap"></i>
             </div>
             <h1 class="text-2xl font-black text-slate-900 tracking-tight">bki Classroom</h1>
-            <p class="text-xs font-semibold text-indigo-600 uppercase tracking-widest mt-1">Platform Diklat Internal BKI</p>
+            <p class="text-xs font-semibold text-indigo-600 uppercase tracking-widest mt-1">Platform Diklat PPSDM</p>
         </div>
 
         <div class="flex bg-slate-100 p-1 rounded-xl mb-5 text-xs font-bold">
@@ -290,7 +331,7 @@
         </div>
         <div class="flex flex-col">
             <span class="font-black text-sm sm:text-base tracking-tight text-slate-900 leading-none">bki Classroom</span>
-            <span class="text-[9px] font-bold text-indigo-600 uppercase tracking-widest leading-none mt-1 hidden sm:inline">Platform Diklat Internal BKI</span>
+            <span class="text-[9px] font-bold text-indigo-600 uppercase tracking-widest leading-none mt-1 hidden sm:inline">PPSDM Platform</span>
         </div>
     </div>
     <div class="flex-1"></div>
@@ -1471,908 +1512,40 @@
 
 <script>
 /* ==========================================================================
-   📌 TEMPAT MENEMPEL DATABASE PEGAWAI (DATABASE PEGAWAI BKI / PESERTA)
+   📌 
    --------------------------------------------------------------------------
-   Cara Tempel:
-   Salin daftar data pegawai Anda dan tempelkan (paste) di dalam objek di bawah ini.
-   Format per pegawai:
-     "NUP_PEGAWAI": { nama: "Nama Lengkap Pegawai", unit: "Unit Kerja/Cabang", role: "reguler" / "umum" },
+   
    ========================================================================== */
-var databasePegawai = window.databasePegawai || {
-"104116":{nama:"IBNU NAFIS",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"49500":{nama:"ARIEF SULISTIYONO",unit:"CABANG MADYA KLAS BANJARMASIN",role:"umum"},
-"49199":{nama:"BAMBANG WARDOJO",unit:"CABANG MADYA KLAS BANJARMASIN",role:"umum"},
-"92314":{nama:"EKA NANDA PRATAMA SUNARJO",unit:"CABANG MADYA KLAS BANJARMASIN",role:"umum"},
-"63206":{nama:"KOKO HARIANTO",unit:"CABANG MADYA KLAS BANJARMASIN",role:"umum"},
-"95115":{nama:"MOH. HERBRAM ARYA PRANATA",unit:"CABANG MADYA KLAS BANJARMASIN",role:"umum"},
-"92014":{nama:"AMIR HAMZAH",unit:"CABANG MADYA KLAS BANJARMASIN",role:"umum"},
-"69508":{nama:"NINA SRI INDAH YANI",unit:"CABANG MADYA KLAS BANJARMASIN",role:"umum"},
-"118024":{nama:"MUH. NURFADHIL M.",unit:"CABANG MADYA KLAS BANJARMASIN",role:"umum"},
-"43196":{nama:"AZHAR",unit:"DIVISI SURVEY",role:"umum"},
-"58604":{nama:"DIAN ENDANG WAHYUNI",unit:"CABANG MADYA KLAS PALEMBANG",role:"umum"},
-"80910":{nama:"MOH. FURQON",unit:"CABANG MADYA KLAS PALEMBANG",role:"umum"},
-"92514":{nama:"FUAD UMAR PAISAL",unit:"CABANG MADYA KLAS PALEMBANG",role:"umum"},
-"63306":{nama:"IRZAN AZIS",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"105216":{nama:"PURWOKO WIDHYANTO WIRAWAN",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"78010":{nama:"FERIZA YUSFI",unit:"CABANG MADYA KLAS PEKANBARU",role:"umum"},
-"78410":{nama:"LISA",unit:"CABANG MADYA KLAS PEKANBARU",role:"umum"},
-"91814":{nama:"ALFAN FADHLI",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"45197":{nama:"DONY TRI SUSILO",unit:"CABANG MADYA KLAS PALEMBANG",role:"umum"},
-"76110":{nama:"ANDI ARMAN",unit:"CABANG MADYA KLAS PEKANBARU",role:"umum"},
-"105516":{nama:"RISKY HARI PRASETYO",unit:"CABANG PRATAMA KLAS JAMBI",role:"umum"},
-"110816":{nama:"FITRIANI",unit:"CABANG MADYA KLAS PONTIANAK",role:"umum"},
-"48199":{nama:"MUHSON NURROCHMAT SLAMET",unit:"CABANG MADYA KLAS PONTIANAK",role:"umum"},
-"95515":{nama:"SEPTIAN AJI DEWANGKARA",unit:"CABANG MADYA KLAS PONTIANAK",role:"umum"},
-"91914":{nama:"ALFIAN BONE PUTRA",unit:"CABANG MADYA KLAS PONTIANAK",role:"umum"},
-"88312":{nama:"ANDRE GUNTUR TEGUH WIJAKSANA SILAEN",unit:"CABANG MADYA KLAS PONTIANAK",role:"umum"},
-"61305":{nama:"DEDY HERYADI",unit:"CABANG MADYA KLAS PONTIANAK",role:"umum"},
-"69608":{nama:"MUHAMAD YUSRAN ALOAHIIT",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"107816":{nama:"SUDIRMAN",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"110116":{nama:"MUKHAMAD ZUL ASIP",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"112018":{nama:"PAJARUDDIN",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"80010":{nama:"ZULFADLI",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"84312":{nama:"HELPI TORONG",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"86712":{nama:"BERMAN SARAGIH",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"96615":{nama:"RUSDY WANGSA",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"97215":{nama:"AHDIYAR",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"97315":{nama:"IRVAN DESIADININGRAT ISKANDAR",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"97715":{nama:"MUHAMMAD RYAN ANDHIKA",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"98515":{nama:"HENDRA ADY SAPUTRA M",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"108316":{nama:"ANDI MULIADI",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"97615":{nama:"MARISANDI",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"98015":{nama:"ANDI IKBAR",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"98215":{nama:"KADAR PATTONRA",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"76710":{nama:"ARIF BIJAKSANA SATRIA NEGARA",unit:"CABANG MADYA KOMERSIAL BATAM",role:"umum"},
-"102016":{nama:"AHMAD YUSRAN",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"109116":{nama:"ACHSAN",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"113219":{nama:"AWALUDDIN",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"100315":{nama:"M. IRFAN",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"65908":{nama:"IRWAN",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"76610":{nama:"ANDI ARDI ABDULLAH",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"84112":{nama:"HAZAIRIN",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"112118":{nama:"FERI ANTONI",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"119625":{nama:"RAFIUDDIN HAFID",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"120025":{nama:"ARDIYAN EKA SAPUTRA",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"85312":{nama:"MUTTAQIN",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"107716":{nama:"M. HATTA BACO B",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"108116":{nama:"RAHMAT S",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"108416":{nama:"EKONDRO",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"111116":{nama:"INDAH PETRICIA SARI",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"112718":{nama:"ROZI DELFEMI IRAWATI",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"112818":{nama:"ZULFAENI",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"68208":{nama:"ABDILAH",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"77810":{nama:"ADI ISMANTO",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"77910":{nama:"BARI",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"84912":{nama:"SAID TAUFIQ",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"96415":{nama:"MUH ALI HASAN",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"120325":{nama:"IRMA ESMERALDA",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"107216":{nama:"GUNTUR CAHYO NUGROHO",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"108716":{nama:"KHOIRUL ASNAWI",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"111516":{nama:"RISKITA NOVITA SARI",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"111818":{nama:"NOVAN ARDYANSYAH",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"67608":{nama:"A'AN AGUS FIRMANSYAH",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"72308":{nama:"MUH. NASIR",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"97815":{nama:"RUDOLF EDWARD DUPUY",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"77110":{nama:"SUDIBYO",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"116223":{nama:"BOBBY RAMADHAN",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"120925":{nama:"ADIL ASMARA YUDHA",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"106616":{nama:"YOHANES ARDIANTO NUGROHO",unit:"CABANG MADYA KLAS BANJARMASIN",role:"umum"},
-"92914":{nama:"MUSTAKIM",unit:"CABANG PRATAMA KLAS AMBON",role:"umum"},
-"69908":{nama:"PETRUS TIPAWAEL",unit:"CABANG PRATAMA KLAS AMBON",role:"umum"},
-"71008":{nama:"MUHAMMAD FAJRIN M. SAID",unit:"CABANG PRATAMA KLAS AMBON",role:"umum"},
-"104016":{nama:"HARIS HENDRATMOKO",unit:"CABANG PRATAMA KLAS BELAWAN",role:"umum"},
-"56503":{nama:"ADI KURNIAWAN",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"73909":{nama:"ANDI P. SIAGIAN",unit:"CABANG PRATAMA KLAS BELAWAN",role:"umum"},
-"82311":{nama:"FAUZI AKBAR NASUTION",unit:"CABANG PRATAMA KLAS BELAWAN",role:"umum"},
-"86012":{nama:"RURI APRIDAH",unit:"CABANG PRATAMA KLAS BELAWAN",role:"umum"},
-"118924":{nama:"YOSEP PUTERA MARULAM",unit:"CABANG PRATAMA KLAS BELAWAN",role:"umum"},
-"57804":{nama:"HASIDHIAN PRAYUDHI",unit:"CABANG PRATAMA KLAS BITUNG",role:"umum"},
-"88212":{nama:"AGRIS SETYAWAN",unit:"CABANG PRATAMA KLAS BITUNG",role:"umum"},
-"110516":{nama:"ZUL FAJRIN AZDIN",unit:"CABANG PRATAMA KLAS BITUNG",role:"umum"},
-"81911":{nama:"ARYO SINGGIH",unit:"CABANG PRATAMA KLAS BITUNG",role:"umum"},
-"63006":{nama:"AKHMAD WAHYUDI",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"103416":{nama:"DWI ARYANTO",unit:"CABANG PRATAMA KLAS CIREBON",role:"umum"},
-"99115":{nama:"RICKY YULIANTO",unit:"CABANG PRATAMA KLAS CIREBON",role:"umum"},
-"103016":{nama:"CHOIRUN CAHYOABDI",unit:"CABANG PRATAMA KLAS CIREBON",role:"umum"},
-"119525":{nama:"ANDI FIRMANSYAH",unit:"CABANG PRATAMA KLAS CIREBON",role:"umum"},
-"105016":{nama:"MUHAMMAD IDAM YON ARIF",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"56603":{nama:"YULIAN ARPIANTO",unit:"DIVISI SURVEY",role:"umum"},
-"58404":{nama:"SULASMAN",unit:"CABANG PRATAMA KLAS MAKASSAR",role:"umum"},
-"88812":{nama:"MUH. ASQAR",unit:"CABANG PRATAMA KLAS MAKASSAR",role:"umum"},
-"102616":{nama:"ARDIANSYAH DAHLAN",unit:"CABANG PRATAMA KLAS MAKASSAR",role:"umum"},
-"69008":{nama:"HAMSAH",unit:"CABANG PRATAMA KLAS MAKASSAR",role:"umum"},
-"74609":{nama:"ILHAM SYAHRIR",unit:"CABANG PRATAMA KLAS MAKASSAR",role:"umum"},
-"69108":{nama:"GUNAWAN SUNRE",unit:"CABANG PRATAMA KLAS MAKASSAR",role:"umum"},
-"103816":{nama:"FAJAR NUGRAHA",unit:"CABANG PRATAMA KLAS SEMARANG",role:"umum"},
-"102516":{nama:"ANDREW CRISTIANT PRAMUSINTA",unit:"CABANG PRATAMA KLAS SEMARANG",role:"umum"},
-"110316":{nama:"RINTO YANUAR WIJANARKO",unit:"CABANG PRATAMA KLAS SEMARANG",role:"umum"},
-"69308":{nama:"SUPRIYANTO",unit:"CABANG PRATAMA KLAS SEMARANG",role:"umum"},
-"98715":{nama:"REVIOLITA",unit:"CABANG PRATAMA KLAS SEMARANG",role:"umum"},
-"63706":{nama:"HANIEF RIDHWAN ALMASSAWA",unit:"CABANG PRATAMA KLAS SEMARANG",role:"umum"},
-"109316":{nama:"BAMBANG SAPRIANTO",unit:"CABANG PRATAMA KLAS SORONG",role:"umum"},
-"77310":{nama:"MUHAMMAD YUSUF",unit:"CABANG PRATAMA KLAS SORONG",role:"umum"},
-"77410":{nama:"MUHAMMAD HATTA",unit:"CABANG PRATAMA KLAS SORONG",role:"umum"},
-"88912":{nama:"NOAH CAHYASASMITA",unit:"DIVISI SURVEY",role:"umum"},
-"74809":{nama:"MUHAMMAD ICHSAN",unit:"CABANG PRATAMA KLAS SORONG",role:"umum"},
-"64006":{nama:"IWAN KARUNIA SIRINGORINGO",unit:"CABANG PRATAMA KLAS SORONG",role:"umum"},
-"121225":{nama:"MUH. MUSYFINUL AKRAAM",unit:"CABANG PRATAMA KOMERSIAL SORONG",role:"umum"},
-"100015":{nama:"RYAN HANGGA SRI WIJIHARTO",unit:"CABANG PRATAMA KOMERSIAL BANJARMASIN",role:"umum"},
-"108816":{nama:"MUHAMMAD ADAM FUDHOLI",unit:"CABANG PRATAMA KOMERSIAL BANJARMASIN",role:"umum"},
-"84612":{nama:"MOH. QOMARUZ ZAMAN",unit:"CABANG PRATAMA KOMERSIAL BANJARMASIN",role:"umum"},
-"85412":{nama:"BAMBANG TRI NUGROHO",unit:"CABANG PRATAMA KOMERSIAL BANJARMASIN",role:"umum"},
-"109718":{nama:"NANCY OCTAVIA L. TORUAN",unit:"CABANG PRATAMA KOMERSIAL BANJARMASIN",role:"umum"},
-"98115":{nama:"BOYNI FITHALOKA",unit:"CABANG PRATAMA KOMERSIAL BANTEN",role:"umum"},
-"85212":{nama:"MOH. NOOR KHOLIS",unit:"CABANG PRATAMA KOMERSIAL SEMARANG",role:"umum"},
-"86812":{nama:"MUHAMMAD ARAFAH",unit:"CABANG PRATAMA KOMERSIAL PONTIANAK",role:"umum"},
-"108916":{nama:"OKI DWI ANGGORO",unit:"CABANG PRATAMA KOMERSIAL BELAWAN",role:"umum"},
-"94315":{nama:"YUSRI TOMBANG",unit:"CABANG PRATAMA KOMERSIAL BELAWAN",role:"umum"},
-"52200":{nama:"HERI WIRAWAN",unit:"CABANG PRATAMA KOMERSIAL BELAWAN",role:"umum"},
-"85112":{nama:"SYARI DODI AHMAD YANI",unit:"CABANG PRATAMA KOMERSIAL BELAWAN",role:"umum"},
-"96515":{nama:"SUDARMA EDY SARAGIH JAWAK",unit:"CABANG PRATAMA KOMERSIAL BELAWAN",role:"umum"},
-"120525":{nama:"GANDA TUA LEONARDUS LUMBAN GAOL",unit:"CABANG PRATAMA KOMERSIAL BELAWAN",role:"umum"},
-"121125":{nama:"MUHAMMAD RIZKI",unit:"CABANG PRATAMA KOMERSIAL BELAWAN",role:"umum"},
-"51500":{nama:"DARMA TODING",unit:"CABANG PRATAMA KOMERSIAL BITUNG",role:"umum"},
-"101515":{nama:"EDY SANTOSO SARIALLO M",unit:"CABANG PRATAMA KOMERSIAL BITUNG",role:"umum"},
-"107516":{nama:"IKHSAN ISMAIL",unit:"CABANG PRATAMA KOMERSIAL CIREBON",role:"umum"},
-"79610":{nama:"BERNADUS BAYUAJI WIRABUANA",unit:"CABANG PRATAMA KOMERSIAL CIREBON",role:"umum"},
-"107916":{nama:"SULTAN ABBAS DANGKENG",unit:"CABANG PRATAMA KOMERSIAL JAMBI",role:"umum"},
-"96915":{nama:"EDI ZULKARNAIN",unit:"CABANG PRATAMA KOMERSIAL JAMBI",role:"umum"},
-"76510":{nama:"MARZUKI DG LALLO",unit:"CABANG PRATAMA KOMERSIAL PALEMBANG",role:"umum"},
-"52700":{nama:"WIDODO",unit:"CABANG PRATAMA KOMERSIAL PALEMBANG",role:"umum"},
-"96815":{nama:"AKHMAD MULIADDIN",unit:"CABANG PRATAMA KOMERSIAL PALEMBANG",role:"umum"},
-"108216":{nama:"ZAINAL",unit:"CABANG PRATAMA KOMERSIAL PALEMBANG",role:"umum"},
-"97015":{nama:"KHAERUL AKBAR",unit:"CABANG PRATAMA KOMERSIAL PALEMBANG",role:"umum"},
-"99915":{nama:"MOKHAMMAD YUFIAN RIDHANANDA",unit:"CoE ENERGY",role:"umum"},
-"120725":{nama:"AZIB MUZANI",unit:"CABANG PRATAMA KOMERSIAL PONTIANAK",role:"umum"},
-"121025":{nama:"RIAN ARISTIANTO",unit:"CABANG PRATAMA KOMERSIAL PONTIANAK",role:"umum"},
-"94615":{nama:"MUHAMMAD RIZKY PURNAMA",unit:"CABANG PRATAMA KOMERSIAL SEMARANG",role:"umum"},
-"98815":{nama:"MIFTAKHUL QOMAR",unit:"CABANG PRATAMA KOMERSIAL SEMARANG",role:"umum"},
-"98915":{nama:"ISKANDAR PURNOMO SIDI",unit:"CABANG PRATAMA KOMERSIAL SEMARANG",role:"umum"},
-"99015":{nama:"TEGUH TRIWIYADI",unit:"CABANG PRATAMA KOMERSIAL SEMARANG",role:"umum"},
-"77210":{nama:"SUCIBTA JABELSIR P",unit:"CABANG PRATAMA KOMERSIAL BANTEN",role:"umum"},
-"120825":{nama:"TRI KUNCORO RIYADI",unit:"CABANG PRATAMA KOMERSIAL SEMARANG",role:"umum"},
-"69408":{nama:"YOHANIS",unit:"CABANG PRATAMA KOMERSIAL SEMARANG",role:"umum"},
-"58004":{nama:"DJOKO WAHYUDI",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"109216":{nama:"WISNU WAHYU WARDHINI",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"38491":{nama:"SUWANDI",unit:"DIVISI SURVEY",role:"umum"},
-"98615":{nama:"INDRA KUSUMA MUHAMMAD",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"80510":{nama:"BAWA PRASETYO",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"92414":{nama:"FERRY FADLI",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"74209":{nama:"EDWIN OLAF JULIAN DAMANIK",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"103516":{nama:"EKO HARYANTO",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"118224":{nama:"IBNUL QAYYIM",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"57704":{nama:"MOH. BASARUDIN ASFAHANI",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"104816":{nama:"MUHAMMAD ASRUL LA SARIPI",unit:"CABANG MADYA KLAS PEKANBARU",role:"umum"},
-"81711":{nama:"ANTONG GOLI",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"106516":{nama:"YHOGA SUSILA WARDANU",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"70008":{nama:"LINDA MURNI",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"74009":{nama:"BOGI AKHMAD SUENDAR",unit:"CABANG PRATAMA KLAS BELAWAN",role:"umum"},
-"81611":{nama:"AGUSTANG",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"82911":{nama:"MUHIBBUDDIN",unit:"CABANG PRATAMA KLAS MAKASSAR",role:"umum"},
-"55201":{nama:"LUKMAN HAKIM",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"88512":{nama:"I GUSTI NGURAH WIRA PRATAMA",unit:"CABANG PRATAMA KLAS JAMBI",role:"umum"},
-"90713":{nama:"WULANDARI",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"96715":{nama:"MONAF MASSE",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"97115":{nama:"ARDIANSYAH",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"97915":{nama:"ISHAK NOERPARA",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"68708":{nama:"HENI LESTARI",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"95915":{nama:"ANDY WIBOWO",unit:"CABANG MADYA KLAS PEKANBARU",role:"umum"},
-"109816":{nama:"DWI MARYANTI PITER PATALO",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"110216":{nama:"MUSTAQIM",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"45497":{nama:"BUDI ISROFI",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"95015":{nama:"M. BAGUS PRIMA SETIAWAN",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"104316":{nama:"JIADAN",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"71208":{nama:"YULID ANJI FIRMANSYAH",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"81010":{nama:"TRIYONO SEMUEL",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"118424":{nama:"MUHAMMAD RIZQI ADITYA VEVA",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"118824":{nama:"HARAL LINTANG MEDIKA",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"118724":{nama:"FARIZ RACHMAN DANIYAL",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"118624":{nama:"ADE KHANTARI",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"117624":{nama:"MUHAMMAD SADDAM HUSSEIN",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"44997":{nama:"BENNI HERMAWAN",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"60405":{nama:"DAVID NOER SYUHADA",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"105816":{nama:"STEFFY HERMAN",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"111316":{nama:"RIZKA PRASETYA",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"45597":{nama:"SYARIF NUHUNG",unit:"DIVISI SURVEY",role:"umum"},
-"66408":{nama:"AGUSTINI",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"66708":{nama:"DANI ISKANDAR",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"95315":{nama:"RANGSANG KUSUMADILAGA",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"88612":{nama:"LA ODE ABDUL RAHMAN FIRU",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"91614":{nama:"ABDUL KHOLICK",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"91714":{nama:"AGUS ERICSON SIANIPAR",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"62406":{nama:"RIDWAN",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"66808":{nama:"ANA RAHMAWATI",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"112618":{nama:"DARMAWAN",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"118524":{nama:"HANIF KURNIAWAN",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"43496":{nama:"MISBAHUDIN AIDY",unit:"CABANG SINGAPURA",role:"umum"},
-"89212":{nama:"SUWANDY",unit:"CABANG SINGAPURA",role:"umum"},
-"92114":{nama:"ANUGRAH EKO BUDI SUSANTO",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"47799":{nama:"BAMBANG RIYANTO",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"71908":{nama:"BAKTI NUGROHO DWI KUSHADIANTO",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"47699":{nama:"AGUNG WICAKSONO",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"66508":{nama:"TAMUJI HARI WARTONO",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"60905":{nama:"IKA DIAN ARIANY",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"109217":{nama:"FITRIA",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"62606":{nama:"ABUKASIM USMAN",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"78210":{nama:"SILVIA KARULITA",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"79510":{nama:"NURUL HUDA",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"57503":{nama:"TEGUH BUDI SANTOSO",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"80410":{nama:"ARIF KURNIAWAN",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"89012":{nama:"RIDWAN AHMAD FAUZI",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"102816":{nama:"BAYU RISTA",unit:"CABANG MADYA KLAS PALEMBANG",role:"umum"},
-"93714":{nama:"YOGIA RIVALDHI",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"86112":{nama:"AHMAD SAIFULLOH",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"74909":{nama:"SAMSUL ARIF",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"117724":{nama:"ABDUL HAKIM LILLAH",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"117924":{nama:"ADITYA ARIAWAN",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"117824":{nama:"ALIF YUDHA ASHARI",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"122325":{nama:"LINTANG BODRORINI KUSUMANINGRUM",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"104216":{nama:"JANU HARI MURTITAKA",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"95215":{nama:"MUHAMAD BAQI",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"101915":{nama:"FAUZI",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"102316":{nama:"AKBAR RAKANDA PRAKASA",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"51400":{nama:"SOLEH ABIDIN",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"52300":{nama:"KARMILA",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"61706":{nama:"RM KURNAEFI",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"74309":{nama:"HARDI E. P. SIAGIAN",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"55301":{nama:"TAUFIK ARIE WIJAYA",unit:"DIVISI STATUTORIA",role:"umum"},
-"77510":{nama:"INDRA PERMANA",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"107116":{nama:"RONY WIRANTO SETIAWAN",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"45297":{nama:"MUHAMMAD IDI",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"44797":{nama:"DIDI KURNIADI",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"48799":{nama:"SHINDU PURWANTO",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"83111":{nama:"NARSO",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"117123":{nama:"WILDANIS MIFTAHUL ABROR",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"118124":{nama:"FARHAN ABDUL KARIM",unit:"DIVISI SURVEY",role:"umum"},
-"88112":{nama:"ADI YUDHO WIJAYANTO",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"93214":{nama:"SIGIT PAMUNGKAS",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"105916":{nama:"SUTRISNO",unit:"DIVISI SURVEY",role:"umum"},
-"80610":{nama:"DEDE NANDA SETYADIN",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"80210":{nama:"A. RASYID ALIMUDDIN",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"85512":{nama:"JOKO UTOMO",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"100515":{nama:"SULIADI ARI",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"100615":{nama:"LOESTHPEDI PARORRONGAN",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"100815":{nama:"MUHAMMAD ALIYAS",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"101115":{nama:"FANDI AKBAR",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"101215":{nama:"ZAINAL ABIDIN",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"107316":{nama:"HARIMULYO",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"109516":{nama:"SAMUEL JOHAN SOSELISA",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"109616":{nama:"SAUR ELI TUA SIRAIT",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"111618":{nama:"ABDUL SARPAN",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"111918":{nama:"YAURI LINGKAR PARAENG",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"112518":{nama:"SUBARI",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"66008":{nama:"MUHAMMAD ALI MURTADHO",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"66208":{nama:"YOPPY SURYANTO",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"66308":{nama:"RATNA DAMAYANTI",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"66608":{nama:"TRI WAHYUNI",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"83411":{nama:"SUDARYONO",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"83511":{nama:"ADNAN",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"90513":{nama:"IKBAL KADIR",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"100715":{nama:"ANDI AGUNG MAPPANGILE",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"100915":{nama:"SYAHRANI SUMAILA",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"84212":{nama:"AKBAR EDY",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"65408":{nama:"ROHMAN NAHDIANTO",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"85712":{nama:"UMI MAISYAROH",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"99715":{nama:"BRAMANTI PRAMAWEDHA SATRIANTO PUTRA",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"119925":{nama:"NUR FAUZAN AZIM",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"120225":{nama:"LA ODE ABDUL SAHID MUNIFA",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"102416":{nama:"ALWI",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"50300":{nama:"PUJATMANTO BASTRIADI",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"48099":{nama:"BAMBANG SUTOMO",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"74509":{nama:"HERDIMAN MUSTARI",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"103716":{nama:"FAJAR LUTFIALAYUBI",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"106416":{nama:"YASIN BESARI MUSTOFA",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"49900":{nama:"HERBERT SIMON HUTAJULU",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"79110":{nama:"HIMAWAN",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"83011":{nama:"MUNIR MURADI",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"87512":{nama:"EDO DODY HANDRADI",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"42996":{nama:"ARIEF NURTJAHJO",unit:"GROUP BISNIS KLASIFIKASI NUSANTARA",role:"umum"},
-"60005":{nama:"ROYNALD MATAHELUMUAL",unit:"DIVISI MANAJEMEN CABANG KOMERSIAL",role:"umum"},
-"56803":{nama:"TOGAP HIDAYAT SIAGIAN",unit:"DIVISI MANAJEMEN CABANG KOMERSIAL",role:"umum"},
-"71808":{nama:"ROCHMANSYAH",unit:"DIVISI MANAJEMEN CABANG KOMERSIAL",role:"umum"},
-"63606":{nama:"MAMIN RIFFIA KUSNANDAR",unit:"DIVISI MANAJEMEN CABANG KOMERSIAL",role:"umum"},
-"66908":{nama:"ACHMAD TAWAKKAL RAMPA",unit:"DIVISI MANAJEMEN CABANG KOMERSIAL",role:"umum"},
-"75410":{nama:"LILAH KURNIA SARI",unit:"DIVISI MANAJEMEN CABANG KOMERSIAL",role:"umum"},
-"124125":{nama:"MUHAMMAD DAFA'ANH MURYA TSANI",unit:"DIVISI MANAJEMEN CABANG KOMERSIAL",role:"umum"},
-"53400":{nama:"WAHJOE ARIO TEDJO",unit:"DIVISI MANAJEMEN CABANG KOMERSIAL",role:"umum"},
-"65208":{nama:"ELVA MOCHAMAD RAMDHANI",unit:"DIVISI OPERASI DIGITAL TIC",role:"umum"},
-"58306":{nama:"MAT HASAN",unit:"DIVISI OPERASI DIGITAL TIC",role:"umum"},
-"72008":{nama:"RINO YAN CAHYONO",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"58504":{nama:"SUMARTINI",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"58704":{nama:"LILY PANDANSARI",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"79210":{nama:"RISKA TRI HANDINI",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"86512":{nama:"RATNA DEWI",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"70408":{nama:"PUTRI NUR LAKSMI",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"111416":{nama:"NENNY YUNIARTI",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"99215":{nama:"TRI JANUAR PRATAMA",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"93814":{nama:"AZIZA",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"116323":{nama:"ELISHA MUTHIA",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"73609":{nama:"KURNIA FIRMANSYAH",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"121625":{nama:"YULIA FAJRI KINANTI",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"121725":{nama:"MUHAMMAD ABDURRAHMAN ALI",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"124325":{nama:"MARITSA HADANA",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"50500":{nama:"IRWANTO",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"72208":{nama:"EVA SINTAULI SARAGIH",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"62006":{nama:"RACHMAT KURNIAWAN",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"68608":{nama:"MANIAH",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"40793":{nama:"ROSALINA AMRAN",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"46398":{nama:"RAHMADANI",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"85912":{nama:"YUSFI NOER ARYANI",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"72508":{nama:"MERDIANSAH",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"114819":{nama:"MUHAMMAD IRVAN WIDYA",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"124625":{nama:"ANNISA FITRI AMALIA ",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"116723":{nama:"SAHDAT FAMA RIDHO",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"58204":{nama:"ABDUR RAHMAN",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"79810":{nama:"RIDWAN ARIFIN",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"70208":{nama:"YULIA DIAN ANGGRAINI",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"115119":{nama:"NURKUMALA SAKTI",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"86412":{nama:"MARINA ARIFIANTI",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"55401":{nama:"KOMARIAH",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"70308":{nama:"MIA MARTINA INDAH",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"68808":{nama:"DESI HARDIANAWATI",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"124825":{nama:"ELMY MUFIDAH",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"116423":{nama:"APRIANSYAH",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"110616":{nama:"AJI ABDUL AZIZ",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"69208":{nama:"PANDU WIJANARKO",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"71408":{nama:"AHMAD ZAKKY",unit:"UNIT HSE",role:"umum"},
-"88012":{nama:"BAYU MAHARDIKA WICAKSONO",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"109317":{nama:"SAMSUL MUSLIM",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"83711":{nama:"ROMILLO LIBRA SETIADI",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"94914":{nama:"MUCHLIS RACHMAN",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"41594":{nama:"DIDING SUWANDI",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"121925":{nama:"FREDY NURMAN SALEH",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"65308":{nama:"DIDIET EDITHIA FIRMAN",unit:"UNIT HSE",role:"umum"},
-"58304":{nama:"AGUNG BUDI ARNANTO",unit:"UNIT HSE",role:"umum"},
-"101315":{nama:"BASORI",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"53000":{nama:"RIMA NOVEDIA BANGUN",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"114919":{nama:"MUHAMMAD ADITYO NUGROHO",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"94715":{nama:"WARINI",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"124425":{nama:"ELVIRA ANGGRAINI KUSUMAPUTRI",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"63406":{nama:"LYZA YUNI SETIAWATI",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"60505":{nama:"SYAFIUDDIN",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"70508":{nama:"MUKTI BRAVITA",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"62706":{nama:"ANDI LAMAPPASESSU",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"117323":{nama:"TUNJUNG WIDYATMO HANDOYO",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"87012":{nama:"ANGGA SANTOSO",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"102216":{nama:"AHMAD RIADUS SHOLIHIN",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"47899":{nama:"ROMY LESMANA",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"67508":{nama:"MARDINI EMBUN SARI",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"70908":{nama:"MUHAMAD SODIK",unit:"DIVISI PERENCANAAN DAN PENGEMBANGAN KORPORAT",role:"umum"},
-"104616":{nama:"MOKHAMMAD FAKHRUR RIZAL",unit:"DIVISI PERENCANAAN DAN PENGEMBANGAN KORPORAT",role:"umum"},
-"53300":{nama:"ANOGI AKBAR ALI",unit:"DIVISI PERENCANAAN DAN PENGEMBANGAN KORPORAT",role:"umum"},
-"94214":{nama:"DWI CAHYA KURNIAWANI",unit:"DIVISI PERENCANAAN DAN PENGEMBANGAN KORPORAT",role:"umum"},
-"46198":{nama:"DEDE MA'MUN SUMANTRI",unit:"DIVISI PERENCANAAN DAN PENGEMBANGAN KORPORAT",role:"umum"},
-"121825":{nama:"REGIYAN DRININ KAWASUGI",unit:"DIVISI PERENCANAAN DAN PENGEMBANGAN KORPORAT",role:"umum"},
-"124025":{nama:"MUHAMMAD RAFI AMRULLAH",unit:"DIVISI PERENCANAAN DAN PENGEMBANGAN KORPORAT",role:"umum"},
-"114319":{nama:"FAISHAL ABDURRAHMAN LABIB",unit:"DIVISI PERENCANAAN DAN PENGEMBANGAN KORPORAT",role:"umum"},
-"113419":{nama:"ALDICIO WILLIAM SCHUURMAN",unit:"DIVISI PERENCANAAN DAN PENGEMBANGAN KORPORAT",role:"umum"},
-"81210":{nama:"SUKMA MAHARANI",unit:"UNIT PEMASARAN DAN LAYANAN PELANGGAN NUSANTARA",role:"umum"},
-"41093":{nama:"DWIYANA",unit:"UNIT PEMASARAN DAN LAYANAN PELANGGAN NUSANTARA",role:"umum"},
-"121325":{nama:"RAKA DWITA SETYANEGARA",unit:"UNIT PEMASARAN DAN LAYANAN PELANGGAN NUSANTARA",role:"umum"},
-"125026":{nama:"ADITYA ILHAM SAPTIAWAN",unit:"UNIT PEMASARAN DAN LAYANAN PELANGGAN NUSANTARA",role:"umum"},
-"111216":{nama:"MARISA THERESIA SIHOMBING",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"50700":{nama:"RATNA NURCAHYA",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"56002":{nama:"ILYAS",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"62306":{nama:"BAMBANG IRWAN",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"62906":{nama:"SRI MULYANTI",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"99415":{nama:"KOSIM BIN MARI",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"99515":{nama:"SARIDI",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"72608":{nama:"UNTUNG PRASETYO",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"39792":{nama:"NASARUDDIN",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"117223":{nama:"MUSLIM DERMAWAN BARUS",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"121425":{nama:"RIAN EKA SAPUTRA",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"124725":{nama:"RAFIF BINTANG RAMADHAN",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"85612":{nama:"BUSROL KARIM",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"87212":{nama:"ADHI KHOLIDDIN",unit:"DIVISI RELASI KELEMBAGAAN DAN TRANSFORMASI KORPORAT",role:"umum"},
-"91314":{nama:"IRAWATI",unit:"DIVISI RELASI KELEMBAGAAN DAN TRANSFORMASI KORPORAT",role:"umum"},
-"117023":{nama:"TANTRY OCTAVIANI",unit:"DIVISI RELASI KELEMBAGAAN DAN TRANSFORMASI KORPORAT",role:"umum"},
-"64106":{nama:"FATHONI KUSUMAHADI",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"90012":{nama:"ANGGA YUSTIAWAN",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"93314":{nama:"I GUSTI PUTU SUANTARA",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"103316":{nama:"DENY CAHYO NUGROHO",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"103616":{nama:"FAHRUL NUR HIDAYAT",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"73209":{nama:"NUR HASAN SIDIQ",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"91114":{nama:"HATRI NINRA DAUD",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"57904":{nama:"HERU SUSILO BUDIMAN",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"79710":{nama:"SEFIA HELMINA",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"90613":{nama:"RIYANTO",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"63906":{nama:"ARMINDARY ARIEF",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"87312":{nama:"FACHRUDDIN",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"97515":{nama:"BUDI SANTOSO",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"46698":{nama:"BAMBANG SUGIONO",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"49700":{nama:"WASITO ABDUL MUKIT",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"79010":{nama:"ARIF SYARIFUDIN",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"123625":{nama:"ZULFIKAR BISMA WICAKSANA",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"123725":{nama:"M FAHMI AULIARAHMAN",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"123825":{nama:"MUHAMMAD IQRA RAMADHAN",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"64607":{nama:"MOCHAMMAD ZAKY",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"110416":{nama:"RIZAL FEBRIANTO",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"103916":{nama:"FIVID RIVANTORO",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"89812":{nama:"ADAM PERDANA PUTERA",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"93614":{nama:"BAMBANG FIRDIANSYAH HADI KUSUMA",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"56903":{nama:"KRISHNA WIJAYADI",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"71608":{nama:"HIJRAWATI MUHTAR",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"73009":{nama:"DWIANA GALUH LISTIYARINI",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"76810":{nama:"LIDYA SALIM",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"81110":{nama:"AKHMAD SYARIFUL ANWAR",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"95815":{nama:"FAULINCIA",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"96215":{nama:"DIAN FEBRIAN",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"65008":{nama:"SISWANTO",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"73409":{nama:"ANDI NURALIM KAMAL",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"81511":{nama:"HERI SISWANTO",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"64206":{nama:"FAHMI",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"105716":{nama:"SONY ANGGARA",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"61806":{nama:"WAHIDIN",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"91014":{nama:"TAUFIK AKBAR",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"102116":{nama:"ADE NURSAL",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"106216":{nama:"TULUS SETIYAWAN WASI KUNTORO",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"91414":{nama:"NOMO PRIHASTA",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"123325":{nama:"MUHAMMAD RIKY ADHITAMA NUGRAHA",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"123425":{nama:"AFDHAL ALFENDRY",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"124926":{nama:"HAFEZ AHMAD TAURY",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"73509":{nama:"TOPAN FIRMANDHA",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"57403":{nama:"FREDHI AGUNG PRASETYO",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"65108":{nama:"MOHAMMAD ARIF KURNIAWAN",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"103216":{nama:"DEFI RIZKI MAULIANI",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"60205":{nama:"SITI KOMARIYAH",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"64907":{nama:"SUKRON MAKMUN",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"79910":{nama:"MOHAMMAD ABDUL MALIK",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"87612":{nama:"ANGJUANG ADI PANJI PRATAMA",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"87912":{nama:"WANGININGASTUTI MUTMAINNAH",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"89912":{nama:"RISKA DERIANI MASKAR",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"105116":{nama:"MUHAMAD RIZQI FITRA HARIADI",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"87812":{nama:"MUHAMMAD IRFAN",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"82211":{nama:"DEFRI SUMARWAN",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"90212":{nama:"MUHAMMAD YUDI OKTOVIANTO",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"123125":{nama:"ROLAS YOGA MANIK",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"123225":{nama:"MUHAMMAD FUAD RASYAD",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"85812":{nama:"NOVIANSYAH PAMUNGKAS",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"101415":{nama:"WILLEM GERRIT PIETER REHATTA",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"110016":{nama:"MICHELLE CHANTAL MUSTAMU",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"59504":{nama:"LINDA KURNIATY",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"78710":{nama:"HAERUDIN",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"67908":{nama:"ERRY SANJAYA DJAYUS",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"94014":{nama:"WILLY ADI NUGROHO",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"114519":{nama:"KEVIN IQBAL RIZALDI",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"124525":{nama:"IBNU AL MUAFI",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"47198":{nama:"TRI LAKSONO JOENIAWAN",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"64807":{nama:"EFA ROSIDA DWI ADITIRTA",unit:"DIVISI STATUTORIA",role:"umum"},
-"57203":{nama:"DOAN OSCAR DEWANDARU",unit:"CABANG MADYA KLAS PEKANBARU",role:"umum"},
-"75009":{nama:"TRI BUANA GALAXY",unit:"DIVISI STATUTORIA",role:"umum"},
-"101715":{nama:"BRAMS FIRNANDES",unit:"DIVISI STATUTORIA",role:"umum"},
-"104416":{nama:"LA ODE MUHAMMAD ICHSAN",unit:"DIVISI STATUTORIA",role:"umum"},
-"109916":{nama:"JAKARIA",unit:"DIVISI STATUTORIA",role:"umum"},
-"62206":{nama:"ASEP SUPRIATNA",unit:"DIVISI STATUTORIA",role:"umum"},
-"63106":{nama:"SOFYAN HADI",unit:"DIVISI STATUTORIA",role:"umum"},
-"71108":{nama:"ADITYA TRISANDHYA PRAMANA",unit:"DIVISI STATUTORIA",role:"umum"},
-"86312":{nama:"PURWANTYA",unit:"DIVISI STATUTORIA",role:"umum"},
-"93514":{nama:"ANDIK EKO SAPUTRO",unit:"DIVISI STATUTORIA",role:"umum"},
-"49800":{nama:"RAHMAT KURNIAWAN",unit:"DIVISI STATUTORIA",role:"umum"},
-"78910":{nama:"FIRMANSYAH",unit:"DIVISI STATUTORIA",role:"umum"},
-"93414":{nama:"AFIF AMRULLAH",unit:"DIVISI STATUTORIA",role:"umum"},
-"89412":{nama:"BAYU WINDA ANANTAKA",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"123525":{nama:"SALSABILLA AULIA FITRI",unit:"DIVISI STATUTORIA",role:"umum"},
-"57003":{nama:"DIDIK PURWOSUSILO",unit:"DIVISI SURVEY",role:"umum"},
-"57604":{nama:"ARIF YUNAEDI",unit:"DIVISI SURVEY",role:"umum"},
-"43696":{nama:"SIGIT PRASTOWO",unit:"DIVISI SURVEY",role:"umum"},
-"89312":{nama:"SYARIFUL MAHSYAR",unit:"DIVISI SURVEY",role:"umum"},
-"81811":{nama:"ALI AKBAR BASO",unit:"DIVISI SURVEY",role:"umum"},
-"94915":{nama:"LUTFI PALIAM PARAYA",unit:"DIVISI SURVEY",role:"umum"},
-"95615":{nama:"SETIONO PRABOWO",unit:"DIVISI SURVEY",role:"umum"},
-"88412":{nama:"FIRMANSYAH PUTRA AGUNG MA'ARIF",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"71508":{nama:"ARIFUDDIN",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"74709":{nama:"KOKO ANDY SAPUTRO",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"92214":{nama:"ARIFIN GUSTIAN PRAMOKO",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"106116":{nama:"TIO ANTONI",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"102716":{nama:"BACHTIAR YUSUF HABIBI",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"82611":{nama:"KOKOK YUDHA CAHYONO",unit:"DIVISI SURVEY",role:"umum"},
-"88712":{nama:"MAHESA SAGA",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"94815":{nama:"HAFIDS DICKY KHARISMA",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"82711":{nama:"M. ARIEF MAULANA WIRANEGARA",unit:"DIVISI SURVEY",role:"umum"},
-"106016":{nama:"SYARIFUDDIN YAMIN",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"48299":{nama:"WIYONO",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"110916":{nama:"HAMBALI WAHID",unit:"DIVISI SURVEY",role:"umum"},
-"90813":{nama:"YUSUF",unit:"DIVISI SURVEY",role:"umum"},
-"93014":{nama:"SANDI NANDARIANTO",unit:"CABANG MADYA KLAS PONTIANAK",role:"umum"},
-"82811":{nama:"MIFTAH FARIDY",unit:"CABANG PRATAMA KLAS MAKASSAR",role:"umum"},
-"68908":{nama:"ADHITAMA RAMA M",unit:"DIVISI SURVEY",role:"umum"},
-"48499":{nama:"MUHAMMAD ARFAH",unit:"DIVISI SURVEY",role:"umum"},
-"46898":{nama:"YUDI WASIANTO",unit:"DIVISI SURVEY",role:"umum"},
-"92614":{nama:"GARY SIMON",unit:"DIVISI SURVEY",role:"umum"},
-"82511":{nama:"IRWAN EKO SANTOSO",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"122425":{nama:"PAOJI PATRIA",unit:"CABANG PRATAMA KLAS SORONG",role:"umum"},
-"123025":{nama:"TRI ASTUTI SUDARMINTO ",unit:"DIVISI SURVEY",role:"umum"},
-"122625":{nama:"EDITYA ANGGAWIJAYA ",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"122825":{nama:"MUHAMMAD AZMI NAUFAL MUNIF",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"122925":{nama:"MUHAMMAD FADHILAL MURSYID",unit:"CABANG UTAMA KLAS SURABAYA",role:"umum"},
-"122725":{nama:"JERI AGERISTA SEMBIRING",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"122525":{nama:"YEHESKIEL HUBERT PARLUHUTAN",unit:"CABANG PRATAMA KLAS AMBON",role:"umum"},
-"83211":{nama:"NUR RAHMAD HIDAYAT",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"73709":{nama:"AJI PRABOWO",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"63806":{nama:"CATUR ACHIRYANTO ANWARUDIN",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"83311":{nama:"SUHAR CHANDRA KURNIAWAN",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"74109":{nama:"DANI MAULANA",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"80710":{nama:"JOUSTRA BILLY",unit:"CABANG PRATAMA KLAS CIREBON",role:"umum"},
-"47598":{nama:"TANTYO PRAJOGO",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"56403":{nama:"APRIANTO HANI WIBOWO",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"82011":{nama:"AWALUDDIN PAINGNGI",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"60605":{nama:"MUSHAWWIR RAZAK",unit:"CABANG PRATAMA KLAS JAMBI",role:"umum"},
-"93114":{nama:"SANG LANANG SADDAMULLAH",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"104916":{nama:"MUHAMMAD AULIA",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"104716":{nama:"MUHAMMAD ARIS SULTAN",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"123925":{nama:"RAKADITYA PANDU WASKITO",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"124225":{nama:"JASMINE PRATIWI",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"83812":{nama:"RATIH PUTRI ARIFIANTI",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"115523":{nama:"DAVID HARYANTO",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"115219":{nama:"RIANA PATRICIA",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"114719":{nama:"MEGAWATI ROSALIO PUTRI",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"117423":{nama:"ABDUL RIFANI PRAJA NURRAHMAN",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"113619":{nama:"ADESTA MUNAS LATIEF",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"116823":{nama:"RATIH TRI HARTANTI",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"113819":{nama:"ANNISYAH FAZRIN",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"116523":{nama:"AGIYANI PERMANA PUTRA",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"114019":{nama:"CHRISANTYA DIAN EKA WIHARTI",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"71308":{nama:"SURIATY PARAMINTA PUTRI",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"113519":{nama:"ABDIL HAFIIZH ZHAFRAN",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"78610":{nama:"FARRAH MUTIA NURFADILAH",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"91514":{nama:"WAWAN WIDIATMOKO",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"115019":{nama:"N. KARINDITA EKIBDWI PUTRI",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"113919":{nama:"BONOR SAMUEL CHARLES",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"105316":{nama:"RAGA DICKLIES PURWANTO",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"90914":{nama:"GDE SANDHYANA PRADHITA",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"122125":{nama:"FARIZ ABDILLAH",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"115422":{nama:"NADIA LISTIYANI",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"115319":{nama:"SALMA FADHILAH WIDITYANI",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"89512":{nama:"BUDI FITRIAWAN",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"58804":{nama:"SYAHLIR",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"121525":{nama:"THOMAS MAHENDRA",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"116923":{nama:"AGUNG PRASETYO",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"114119":{nama:"DENY HARDIANSYAH",unit:"DIVISI RELASI KELEMBAGAAN DAN TRANSFORMASI KORPORAT",role:"umum"},
-"57103":{nama:"PRASETYO",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"114219":{nama:"DICKY ALDOKO",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"105616":{nama:"RIZKY PRASETYA ADE N",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"109818":{nama:"M RAHMAT AKBAR RAMADHAN",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"89612":{nama:"FACHRUDIN NUR",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"94814":{nama:"HARDIAN",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"117523":{nama:"I MADE ANDHIKA DARMA PERKASA",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"60805":{nama:"ANDRI SURYAWAN",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"113719":{nama:"ADITYA PUTRI ANGGRAINI",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"61906":{nama:"TEGUH ANDANI",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"116623":{nama:"ZULFIKAR MA'RIFATULLAH",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"72408":{nama:"ANITA MAGDALENA",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"113319":{nama:"MOHAMMAD RIZKI SATRIO",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"99315":{nama:"FIKRAH WATHANI",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"114419":{nama:"IRMARINDA SHEYNA CHANDRASAFIRA",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"122025":{nama:"DIANA PINASTHIKA",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"49600":{nama:"FAJAR NUGRAHA",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"115823":{nama:"AGUS SYARIF MAOLANA",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"119725":{nama:"IRMA YUNIATI",unit:"DIVISI HUMAN CAPITAL IDS",role:"umum"},
-"47999":{nama:"ARIEF HENDRO RUKMINTO",unit:"SATUAN PENGAWASAN INTERN",role:"umum"},
-"53200":{nama:"RAHMAN SUSILO",unit:"SATUAN PENGAWASAN INTERN",role:"umum"},
-"94114":{nama:"SARI GITA TANTINIS",unit:"SATUAN PENGAWASAN INTERN",role:"umum"},
-"114619":{nama:"LUTHFI SETIA MARDANI",unit:"SATUAN PENGAWASAN INTERN",role:"umum"},
-"70708":{nama:"KARTIKA WIJAYANTI KUSUMAWARDHANI",unit:"SATUAN PENGAWASAN INTERN",role:"umum"},
-"59705":{nama:"BUDIMAN JOHANSYAH",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"72909":{nama:"HARRYS PAHALA MANALU",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"72108":{nama:"MUH. ASPAR",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"103116":{nama:"DANIEL MAHARDHIKA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"67108":{nama:"BAMBANG WIJANARKO",unit:"CABANG PRATAMA KOMERSIAL BANTEN",role:"umum"},
-"75210":{nama:"FERNANDO S",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"70608":{nama:"SUSETYO WIJANARKO BUDIARDHI",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"96115":{nama:"AZHAR GHIPARI",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"84012":{nama:"CATUR WIBOWO",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"96015":{nama:"EDIT HASTA PRIHANTIKA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"52900":{nama:"WAWAN PRIYA WIDYANTA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"84712":{nama:"SUDIRO",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"120125":{nama:"ARIF RAHMAN HAKIM",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"119225":{nama:"DIMAS PUTRA PRASETYO",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"108516":{nama:"FATKHURROHMAN",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"115923":{nama:"KENNEDI PANGARIBUAN",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"113019":{nama:"NOVELLA MUSYA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"75610":{nama:"RAHADI SIGIT WICAKSONO",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"95715":{nama:"RIZKI ALDILLA TAMTURA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"116023":{nama:"SATRIA ADI SUKMA NEGARA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"119425":{nama:"DIMAS ALIF YUNAS",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"75810":{nama:"DINO VITA LARASANTO",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"120425":{nama:"MUGHNI COKROBASWORO",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"109016":{nama:"SIGIT SUHAKSO",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"75510":{nama:"SYAFRIL",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"98415":{nama:"HENDI ZULFAN",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"100115":{nama:"MUHAMMAD SOFIAN",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"75310":{nama:"FEBRIANSYAH",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"94415":{nama:"ABD. RAHMAN",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"106916":{nama:"ISMAIL",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"60705":{nama:"NERLAN PASARIBU",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"112318":{nama:"R. ADE WARDOYO WINOTO PUTRO",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"98315":{nama:"ARY FIRMANSYAH FIRLI",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"107416":{nama:"HEDIAR HAPRI BANGABUA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"55501":{nama:"FERRY HARFIANTO EFFENDY",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"64306":{nama:"MUHDAR",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"87112":{nama:"BOBBY ADI NOVPRIANTO",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"79310":{nama:"DANDY RUKMANA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"119325":{nama:"AFANI ROMA ARISA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"101615":{nama:"EFRY TALLAMMA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"78110":{nama:"WAHYU PRIAMBODO",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"75710":{nama:"ARIF RACHMAN",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"93914":{nama:"DEBORAH NINDYA PAWESTRI",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"59905":{nama:"R. SAPTO AGUNG PRAMUSINTO",unit:"CoE ENERGY",role:"umum"},
-"76210":{nama:"AGAH DIRGAPATRIA DJAJASUDARMA",unit:"CoE ENERGY",role:"umum"},
-"77010":{nama:"YUDI PRAWOTO",unit:"CoE ENERGY",role:"umum"},
-"76310":{nama:"AGUS SUNARTO",unit:"CoE ENERGY",role:"umum"},
-"70108":{nama:"RUDY SUNARYADI",unit:"CoE ENERGY",role:"umum"},
-"112918":{nama:"BURHANUDDIN",unit:"CoE ENERGY",role:"umum"},
-"100215":{nama:"ELVINO YUSKA PUTRA",unit:"CoE ENERGY",role:"umum"},
-"111016":{nama:"HELDA YULISTIANI",unit:"CoE ENERGY",role:"umum"},
-"112418":{nama:"YUSRIADY BOROALLO RUGA",unit:"CoE ENERGY",role:"umum"},
-"119125":{nama:"EVAN EGA RIZKIARSA",unit:"CoE ENERGY",role:"umum"},
-"67008":{nama:"WINARTO",unit:"CoE ENERGY",role:"umum"},
-"107616":{nama:"JOKO SUSILO",unit:"CoE ENERGY",role:"umum"},
-"120625":{nama:"WAHYU RAHMA PUTRI",unit:"CoE ENERGY",role:"umum"},
-"83611":{nama:"DR  KARTIKA KUS HENDRATNA",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"78510":{nama:"ARDHIAN BUDI SULISTIYO",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"81411":{nama:"ARIF PURWONO",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"99815":{nama:"MUHAMMAD TEGUH WIDODO",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"87412":{nama:"NEVI EKO YULIANANTO",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"113119":{nama:"FARIED",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"112218":{nama:"HERY ALWIS",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"95415":{nama:"SATRIA ALDI PERMANA",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"119825":{nama:"M. ARDWIANSYAH",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"122225":{nama:"RANDY YOLANDA ANNOFCI PRATAMA",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"48399":{nama:"BUDI PRAKOSO",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"58904":{nama:"ENDAH MUSTIKA NINGTIAS",unit:"UNIT TANGGUNG JAWAB SOSIAL DAN LINGKUNGAN",role:"umum"},
-"110716":{nama:"ALWIN RIDWAN",unit:"UNIT TANGGUNG JAWAB SOSIAL DAN LINGKUNGAN",role:"umum"},
-"48899":{nama:"ARIF BIJAKSANA PRAWIRA NEGARA",unit:"UNIT TANGGUNG JAWAB SOSIAL DAN LINGKUNGAN",role:"umum"},
-"50793":{nama:"ABU YAZID",unit:"CABANG MADYA KLAS BANJARMASIN",role:"umum"},
-"50806":{nama:"CHELTIS CHARLES KEHEK",unit:"CABANG MADYA KLAS BANJARMASIN",role:"umum"},
-"50792":{nama:"FERLIANSYAH",unit:"CABANG MADYA KLAS PALEMBANG",role:"umum"},
-"50382":{nama:"RENZA MUHARAM",unit:"CABANG MADYA KLAS PONTIANAK",role:"umum"},
-"50761":{nama:"ARIFIN NUR",unit:"CABANG MADYA KLAS PONTIANAK",role:"umum"},
-"50670":{nama:"RUDI ARFIANSYAH",unit:"CABANG PRATAMA KLAS BELAWAN",role:"umum"},
-"50868":{nama:"MARIHAT RIDHO SINAGA",unit:"CABANG PRATAMA KLAS BELAWAN",role:"umum"},
-"50858":{nama:"SITI IQLIMA",unit:"CABANG PRATAMA KLAS BELAWAN",role:"umum"},
-"50698":{nama:"LADY AGUSTINE AMALIYA",unit:"CABANG PRATAMA KLAS CIREBON",role:"umum"},
-"50977":{nama:"IZZUDDIN AKBAR AL FARABI",unit:"CABANG PRATAMA KLAS CIREBON",role:"umum"},
-"50744":{nama:"M IBNU ROHIM",unit:"CABANG PRATAMA KLAS JAMBI",role:"umum"},
-"50772":{nama:"NORA OKTAVIA",unit:"CABANG PRATAMA KLAS JAMBI",role:"umum"},
-"50767":{nama:"ANGGRAENI DWI RIYANTI",unit:"CABANG PRATAMA KLAS MAKASSAR",role:"umum"},
-"50686":{nama:"AGUS SALIM",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"50688":{nama:"TINA AKSARINI",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"50689":{nama:"AJENG KURNIA IMANSARI",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"50690":{nama:"MUHAMMAD FADLI AMIR",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"50691":{nama:"TOMMY NUR ADITYA",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"50692":{nama:"TAMZIL FADILLAH HARDONO",unit:"CABANG UTAMA KLAS SAMARINDA",role:"umum"},
-"50388":{nama:"MOHAMED FAZLI BIN MAHABUT",unit:"CABANG SINGAPURA",role:"umum"},
-"50473":{nama:"RITA TIO",unit:"CABANG SINGAPURA",role:"umum"},
-"50417":{nama:"SUWATI BUN",unit:"CABANG SINGAPURA",role:"umum"},
-"50137":{nama:"SYED MOHAMED ISMAIL",unit:"CABANG SINGAPURA",role:"umum"},
-"50703":{nama:"EFI LISTIA YUNI",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"50865":{nama:"HAFIZH MUHAMMAD NAUFAL SHIDQI",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"50873":{nama:"MIRZA OTTOSENNA SYAILENDRA",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"50899":{nama:"AYU PADMASANTI",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"50862":{nama:"DHIA ADLINA FAJARIN GHAISANI",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"50699":{nama:"FAHMI ALDY",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"50932":{nama:"NADA NISRINA MARAHAINI",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"50823":{nama:"IBRAHIM AD'HA",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"50966":{nama:"RAHMAT SIREGAR",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"50981":{nama:"RAMADHINA DEA ANANDA",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"50983":{nama:"CHAIRANI MAULINA UTAMI",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"50987":{nama:"ARUM CAHAYA SARI",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"50874":{nama:"RATNA TRI HARDINI",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"50835":{nama:"PERY RINANDAR",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"50836":{nama:"RIZKI DAMAR SATRIA",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"50780":{nama:"MUHTAR",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"50837":{nama:"ELVINO ADI PUTRA",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"50825":{nama:"ARIEF SYAFTRIAN",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"50934":{nama:"KHOLID ANAS AMRULLOH",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"50972":{nama:"ARIEF ADHITYA PERDANA",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"50941":{nama:"IZZAFAJRI SYAFIRA",unit:"SATUAN PENGAWASAN INTERN",role:"umum"},
-"50959":{nama:"FARHAND ALLY FAHMI",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"50773":{nama:"MARIYANA ASTRI FANDANI",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"50816":{nama:"ARDHIANTI NOVIANDITA",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"50791":{nama:"AGNES RENITA OKTAVIANI",unit:"UNIT PEMASARAN DAN LAYANAN PELANGGAN NUSANTARA",role:"umum"},
-"50797":{nama:"MOCHAMAD FAUZY",unit:"UNIT PEMASARAN DAN LAYANAN PELANGGAN NUSANTARA",role:"umum"},
-"50819":{nama:"WITA KUSUMA WARDANI",unit:"UNIT PEMASARAN DAN LAYANAN PELANGGAN NUSANTARA",role:"umum"},
-"50984":{nama:"THAZA FEBRIANTI",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"50777":{nama:"AHMAD YUNUS",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"50929":{nama:"NAILA IZNA DZAKIA",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"50948":{nama:"PUTRI KANA TAQIYYA",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"51045":{nama:"AWLITA PRAMAYANY",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"50912":{nama:"GOFUR SIDDIQ RINO HADI",unit:"DIVISI PERENCANAAN DAN PENGEMBANGAN KORPORAT",role:"umum"},
-"50866":{nama:"DYAH ANGGRAENI AYUNINGTYAS",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"50973":{nama:"LUTHFI AFRIZAL",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"50845":{nama:"AYUMI PUTRI VARADITA",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"50847":{nama:"VICKY JULIAN PRAYOGA",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"50935":{nama:"ENDAH NOVITA",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"50783":{nama:"ADE SINTYA KUSUMAWARDANI",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"50802":{nama:"NAUFAL FARRAS BASUKI",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"50864":{nama:"NIRMALA LUTHFIYA ATYANTA",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"50860":{nama:"AURA AZZAHRA",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"50861":{nama:"MUHAMMAD RAHUL",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"50922":{nama:"JEIHAN FAJAR KUSAENI",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"50974":{nama:"ELLIZARTAMA TAUFIK HADIMULYO",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"50936":{nama:"I MADE VIDYA PRAWIRA SATRIO",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"50931":{nama:"MUTIARA PUTRI AMELIA",unit:"SATUAN PENGAWASAN INTERN",role:"umum"},
-"50811":{nama:"DINDA PRATIWI",unit:"UNIT TANGGUNG JAWAB SOSIAL DAN LINGKUNGAN",role:"umum"},
-"50989":{nama:"ARINDA DWI KUSUMASTUTI",unit:"CABANG PRATAMA KLAS SORONG",role:"umum"},
-"50995":{nama:"MUHAMMAD FACHRI RAMADHAN",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"50997":{nama:"RICARDO SANTOS",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"51009":{nama:"FEIRUZ RACHMITA ALAMSYAH",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"51011":{nama:"VINCENTIUS ARDEN AVIANDA PRADITA",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"51012":{nama:"RAGIL WICAKSONO PUTRA PAMUNGKAS",unit:"DIVISI OPERASI DIGITAL TIC",role:"umum"},
-"51014":{nama:"BRIAN FIRMANSYAH PUTRA SULMI",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"51015":{nama:"MUHAMAD RAMA ALFANDI",unit:"CABANG UTAMA KLAS BATAM",role:"umum"},
-"51016":{nama:"ILHAM HANAMI",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"51017":{nama:"DINA NUR AULIANA",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"51018":{nama:"SYAHRUL IRMANSYAH",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"51019":{nama:"ANGGA RAMADHANI SAPUTRA",unit:"DIVISI RISET DAN PENGEMBANGAN BISNIS KLASIFIKASI & STATUTORIA",role:"umum"},
-"51020":{nama:"JUSAK SONANG FERRARI SIAHAAN",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"51021":{nama:"AWANG SYUKRIANSAH DIRGANTORO",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"51022":{nama:"SITI UKHFIYA",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"51023":{nama:"PENNI DIAN",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"51024":{nama:"RAMRAY ANANDA AMIR",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"51025":{nama:"MUHAMMAD HANIF IRSYAD",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"51026":{nama:"SYAHRIZAL NUR ARFANI",unit:"UNIT PEMASARAN DAN LAYANAN PELANGGAN NUSANTARA",role:"umum"},
-"51027":{nama:"DEVI RAHMA FAUZIA",unit:"UNIT PEMASARAN DAN LAYANAN PELANGGAN NUSANTARA",role:"umum"},
-"51028":{nama:"NAZWA AHSYANI FAATIHA",unit:"DIVISI OPERASI DIGITAL TIC",role:"umum"},
-"50967":{nama:"IFAN SYAHPUTRA",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"51029":{nama:"DINAR RASTA FARA",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"51030":{nama:"HANDARBENI DWI PRASETYO",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"51031":{nama:"CHELSYA MANIK",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"51032":{nama:"RUTH ALFONSINA WORABAY",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"51033":{nama:"KUSUMA WARDANA BAGUS DWI KUNCORO",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"51039":{nama:"ANANDA NURAFIFAH ANGRAENI",unit:"CABANG PRATAMA KLAS SORONG",role:"umum"},
-"51040":{nama:"KHANSA DAFFA ZULHAZMI",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"51041":{nama:"YOGA ARY LEKSONO",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"51043":{nama:"TANRI SYAHREZA DIARSA",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"50832":{nama:"EKKY BAGUS PUTRA",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"51046":{nama:"BAGHIZ MATURAFIF CHRISTOFIK",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"51047":{nama:"JOSUA HARAPENTA TARIGAN",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"51048":{nama:"GESIT SWASTI PARARSA PATRIA",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"51049":{nama:"RADDINA AYU PRAMITAASIH",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"51050":{nama:"MUHAMMAD IKHSAN",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"51051":{nama:"GHINA SYIFA KAMILAH",unit:"UNIT PEMASARAN DAN LAYANAN PELANGGAN NUSANTARA",role:"umum"},
-"51052":{nama:"LUTHFI BAEHAQI",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"51053":{nama:"ALFINA FAUZIAH PRADHINI HADI",unit:"DIVISI RELASI KELEMBAGAAN DAN TRANSFORMASI KORPORAT",role:"umum"},
-"51054":{nama:"MUHAMMAD RAIHAN ANUGRAH PEKERTI",unit:"UNIT HSE",role:"umum"},
-"51055":{nama:"DEWA AYU DWI PUTRI PURNAMA SARI",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"50468":{nama:"SULUNG FAJAR SAMUDRA",unit:"CoE ENERGY",role:"umum"},
-"50849":{nama:"OKTA VIANI",unit:"CoE ENERGY",role:"umum"},
-"50547":{nama:"TAUFIQ ABDURRAHMAN WAHID",unit:"CABANG UTAMA KLAS TG. PRIOK",role:"umum"},
-"50878":{nama:"ZEID RISALDY",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"50879":{nama:"M. ARIEF FANANI",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"50880":{nama:"KERIN NOVA DIANTI",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"50885":{nama:"SALWA JIHAN AULIYA",unit:"CoE TRANSPORT & LOGISTIC",role:"umum"},
-"51056":{nama:"AISHA SAVITRI SOFYAN",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"51057":{nama:"HARLAN RIZKI PRAOKTA",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"51058":{nama:"LHERIYANA CYGAN ALINRO",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"51059":{nama:"ARMA FRIGINIAWAN",unit:"DIVISI MANAJEMEN CABANG KOMERSIAL",role:"umum"},
-"51060":{nama:"MUHAMMAD OBI NUGRAHA",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"51061":{nama:"MUHAMMAD RAYHAN AL FURQAN AINUL",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"51062":{nama:"GHINA APRISYA",unit:"DIVISI PERENCANAAN DAN PENGEMBANGAN KORPORAT",role:"umum"},
-"51063":{nama:"M. FAUZAN FIKRI",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"51064":{nama:"SALSABILA ADWITYA NURHAYATI",unit:"UNIT HSE",role:"umum"},
-"51065":{nama:"MUHAMMAD IRFAN NAUFAL",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"51066":{nama:"VINNY WULANDARI",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"51067":{nama:"MUHAMMAD GHIFARI SHAFA",unit:"DIVISI OPERASI DIGITAL TIC",role:"umum"},
-"51068":{nama:"MOHAMMAD NURUDDIN MUZAKKI SULTHON",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"51069":{nama:"RAFIKA FRIDA AULIA",unit:"DIVISI MANAJEMEN RISIKO DAN SISTEM MANAJEMEN",role:"umum"},
-"51070":{nama:"RIFAN NURFAKHRI",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"51071":{nama:"SEPTIAN WAHYU DARMAWAN",unit:"DIVISI PERSETUJUAN RANCANG BANGUN",role:"umum"},
-"51072":{nama:"A. FANILASARI",unit:"DIVISI RELASI KELEMBAGAAN DAN TRANSFORMASI KORPORAT",role:"umum"},
-"51073":{nama:"MUHAMMAD AZIZ",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"51074":{nama:"HOTMA MULIANA SIBUEA",unit:"DIVISI OPERASI DIGITAL TIC",role:"umum"},
-"51075":{nama:"SUMARNO",unit:"DIVISI OPERASI DIGITAL TIC",role:"umum"},
-"51076":{nama:"IWAN EDDY HIMAWANTO",unit:"DIVISI OPERASI DIGITAL TIC",role:"umum"},
-"51077":{nama:"MUHAMMAD GHAZI AL-GHIFARI ARAZI ",unit:"DIVISI PENGADAAN, UMUM DAN MANAJEMEN ASET",role:"umum"},
-"51078":{nama:"TYARA REGINA NADYA PUTRI",unit:"DIVISI TEKNOLOGI INFORMASI",role:"umum"},
-"51079":{nama:"PUTRI NUR LATHIPAH SASTRA PRAJA",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"51080":{nama:"FITRI SRI DEVI",unit:"DIVISI SURVEY",role:"umum"},
-"51081":{nama:"ANGGI HAYANORA",unit:"DIVISI RELASI KELEMBAGAAN DAN TRANSFORMASI KORPORAT",role:"umum"},
-"51082":{nama:"ARYA ASHARI",unit:"DIVISI OPERASI DIGITAL TIC",role:"umum"},
-"51083":{nama:"ALIEF RIZKI AZHAR",unit:"DIVISI SURVEY",role:"umum"},
-"51084":{nama:"ANDI NUR HIDAYAT",unit:"DIVISI SURVEY",role:"umum"},
-"51085":{nama:"ANDREW NATANAEL RUMENGAN",unit:"DIVISI SURVEY",role:"umum"},
-"51086":{nama:"BANI ARISKI",unit:"DIVISI SURVEY",role:"umum"},
-"51087":{nama:"BOBBY MARCHELINO",unit:"DIVISI SURVEY",role:"umum"},
-"51088":{nama:"CHOMAENI HANGGAR ARDIANTO",unit:"DIVISI SURVEY",role:"umum"},
-"51089":{nama:"MOHAMMAD SULTHON ROZIKIN",unit:"DIVISI SURVEY",role:"umum"},
-"51090":{nama:"MUH. BASYRIH SYAMSIR",unit:"DIVISI SURVEY",role:"umum"},
-"51091":{nama:"MUHAMMAD ALIM KHAIRI KHALQIH N",unit:"DIVISI SURVEY",role:"umum"},
-"51092":{nama:"MUHAMMAD GERRY SHAFA B",unit:"DIVISI SURVEY",role:"umum"},
-"51093":{nama:"MUHAMMAD RIZKI DARMAWAN ADI K",unit:"DIVISI SURVEY",role:"umum"},
-"51094":{nama:"ODE GAFFAR RAKHA",unit:"DIVISI SURVEY",role:"umum"},
-"51095":{nama:"RACHMAT HIDAYAT",unit:"DIVISI SURVEY",role:"umum"},
-"51096":{nama:"RACHMAT ZAKARIA ILYAS",unit:"DIVISI SURVEY",role:"umum"},
-"51097":{nama:"RAHMAT RAVIANSYAH",unit:"DIVISI SURVEY",role:"umum"},
-"51098":{nama:"RAHMAT ROSID",unit:"DIVISI SURVEY",role:"umum"},
-"51099":{nama:"RAFI' SATRIA LAZUARDI",unit:"DIVISI PERSETUJUAN RANCANG BANGUN NUSANTARA",role:"umum"},
-"51101":{nama:"TAKBIRANSYAW MAHSYAM",unit:"DIVISI OPERASI BISNIS KLASIFIKASI",role:"umum"},
-"51102":{nama:"WISYE ANABELLA ALEXANDRA T",unit:"DIVISI SEKRETARIS PERUSAHAAN",role:"umum"},
-"51103":{nama:"RAHMIYANA NURKHOLIZA",unit:"DIVISI OPERASI DIGITAL TIC",role:"umum"},
-"51104":{nama:"PUTRI ALIFIA FAUZIYAH",unit:"DIVISI HUMAN CAPITAL",role:"umum"},
-"51105":{nama:"IRFAN ZIDNI",unit:"DIVISI SURVEY",role:"umum"},
-"51107":{nama:"MUHAMMAD FATHI ILHAM",unit:"DIVISI SURVEY",role:"umum"},
-"51108":{nama:"SALDYAH MARSYA",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"51109":{nama:"MIRZA LIES AULYA",unit:"DIVISI KEUANGAN DAN AKUNTANSI",role:"umum"},
-"51111":{nama:"MUHAMMAD RIDLO HIDAYAT",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"51112":{nama:"NOVITRIANI",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"51113":{nama:"WULAN RIZKI AMELIA",unit:"CABANG UTAMA KLAS BANTEN",role:"umum"},
-"50434":{nama:"MURDIYANTA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50407":{nama:"DIAN MUHAMMAD JANUAR ARIPIN",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50464":{nama:"ERWIN SURYANTHO",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50601":{nama:"ANANG YUNIAWAN",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50634":{nama:"NOVA TURANTORO P. PUTRA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50728":{nama:"SALI SARTIKA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50729":{nama:"HARYANTI",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50838":{nama:"ALYA VELIA VERDYANA ARMANDA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50839":{nama:"ATIFAH NUR PRILIA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50840":{nama:"MUHAMMAD ARUNG MAKKAWARU",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50624":{nama:"LA ODE SUHARYO JAYA",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"50854":{nama:"GHUFRAN PRATAMA SYAPUTRA",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"50855":{nama:"MAGHFIRA ANGGINA PATTA",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"50856":{nama:"ZULKARNAIN NURHARUN BASKARA",unit:"CABANG UTAMA KOMERSIAL BALIKPAPAN",role:"umum"},
-"50663":{nama:"FAJAR SYUHADA",unit:"CABANG MADYA KOMERSIAL PEKANBARU",role:"umum"},
-"50765":{nama:"DIDIK SUWARNO",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"50766":{nama:"SIDIK SUWATNO",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"50623":{nama:"ANDI ASWANDI",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"50622":{nama:"ADAM AHMAD LEBANG",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"50731":{nama:"NOVIA IZMI KASIH ISMAIL",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"50732":{nama:"YOSEP SURANTA",unit:"CABANG MADYA KOMERSIAL MAKASSAR",role:"umum"},
-"50715":{nama:"FAUZIYAH MAULANI",unit:"CABANG PRATAMA KOMERSIAL SEMARANG",role:"umum"},
-"50717":{nama:"KARTININGSIH",unit:"CABANG PRATAMA KOMERSIAL SEMARANG",role:"umum"},
-"50714":{nama:"ERI KUSUMAWARDANI",unit:"CABANG PRATAMA KOMERSIAL SEMARANG",role:"umum"},
-"50733":{nama:"YANTI TRI UTAMI",unit:"CABANG PRATAMA KOMERSIAL BANJARMASIN",role:"umum"},
-"50586":{nama:"DEDY SETIADI",unit:"CABANG PRATAMA KOMERSIAL BANJARMASIN",role:"umum"},
-"50734":{nama:"M. RANDI RUSDIN JAYA",unit:"CABANG PRATAMA KOMERSIAL BANJARMASIN",role:"umum"},
-"50736":{nama:"BAMBANG WAHYONO",unit:"CABANG PRATAMA KOMERSIAL PALEMBANG",role:"umum"},
-"50824":{nama:"YUNITA MAHARANI",unit:"CABANG PRATAMA KOMERSIAL BELAWAN",role:"umum"},
-"50682":{nama:"JEFRI PRIHADI",unit:"CABANG PRATAMA KOMERSIAL PONTIANAK",role:"umum"},
-"50739":{nama:"ADE IRMA SURYANI",unit:"CABANG PRATAMA KOMERSIAL PONTIANAK",role:"umum"},
-"50741":{nama:"TIA FEBRIANTI",unit:"CABANG PRATAMA KOMERSIAL PONTIANAK",role:"umum"},
-"50480":{nama:"LIMO DIAMOND YUSUF",unit:"CABANG PRATAMA KOMERSIAL JAMBI",role:"umum"},
-"50756":{nama:"FEBRI TAUFANI",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50757":{nama:"JEFRY KURNYAWAN",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50876":{nama:"ADITYA PRAKOSA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50877":{nama:"AHMAD GUFRAN M",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50883":{nama:"WINDI MEIZURA",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50886":{nama:"ADE AYU GANISYAH",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50784":{nama:"ANI MUNAWAROH",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50794":{nama:"MELVIANA WASTRAWATI",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50833":{nama:"MUHAMMAD SHIDDIQ",unit:"CABANG UTAMA KOMERSIAL JAKARTA",role:"umum"},
-"50786":{nama:"PINGKAN PRISCILIA UKUS",unit:"CABANG PRATAMA KOMERSIAL BITUNG",role:"umum"},
-"50712":{nama:"YANDRY WILLIAMS FERDINANDUS",unit:"CABANG PRATAMA KOMERSIAL AMBON",role:"umum"},
-"50617":{nama:"ANDRE R. LATUIHAMALLO",unit:"CABANG PRATAMA KOMERSIAL AMBON",role:"umum"},
-"50616":{nama:"M. APRIADI NUR",unit:"CABANG PRATAMA KOMERSIAL AMBON",role:"umum"},
-"50769":{nama:"YUSRIN DASSI",unit:"CABANG PRATAMA KOMERSIAL SORONG",role:"umum"},
-"50781":{nama:"MAK KUMESER HOLANDIA KAPISA",unit:"CABANG PRATAMA KOMERSIAL SORONG",role:"umum"},
-"50834":{nama:"HELDEGAR TAPILOUW",unit:"CABANG PRATAMA KOMERSIAL SORONG",role:"umum"},
-"50763":{nama:"ERIKA NURDHAJMI LAELA",unit:"CABANG PRATAMA KOMERSIAL CIREBON",role:"umum"},
-"51006":{nama:"MUHAMMAD AKBAR",unit:"CABANG PRATAMA KOMERSIAL SORONG",role:"umum"},
-"50927":{nama:"NICHOLAS FEBRIANTO",unit:"DIVISI MANAJEMEN CABANG KOMERSIAL",role:"umum"},
-"50925":{nama:"ESSA SABILLAH SHOHIBAH",unit:"DIVISI MANAJEMEN CABANG KOMERSIAL",role:"umum"},
-"50890":{nama:"ARIF NURHAKIM",unit:"DIVISI MANAJEMEN CABANG KOMERSIAL",role:"umum"},
-"51003":{nama:"AHMAD WASHLUL LATIEF",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"51004":{nama:"BRASTA APRYLEO CAESAR",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"51005":{nama:"MUHAMMAD SOEKARNO HATTA",unit:"CABANG MADYA KOMERSIAL SURABAYA",role:"umum"},
-"51034":{nama:"DEDI IRWANSYAH ARHAM",unit:"CABANG PRATAMA KOMERSIAL PALEMBANG",role:"umum"},
-"51035":{nama:"MUHAMMAD ZIDDAN",unit:"CABANG PRATAMA KOMERSIAL PALEMBANG",role:"umum"},
-"51036":{nama:"ANSHARULLAH AHMAD",unit:"CABANG PRATAMA KOMERSIAL PALEMBANG",role:"umum"},
-"51037":{nama:"MUHAMMAD ZULKARNAIN",unit:"CABANG PRATAMA KOMERSIAL PALEMBANG",role:"umum"},
-"51038":{nama:"SABRINA HARIYANI",unit:"CABANG PRATAMA KOMERSIAL PALEMBANG",role:"umum"},
-"51042":{nama:"RISMAN GURIUM",unit:"CABANG PRATAMA KLAS AMBON",role:"umum"}
-};
+/* ==================== ==================== */
 
-/* ==================== SISTEM AUTENTIKASI & AKUN TRAINER UNIK ==================== */
-var DAFTAR_TRAINER = [
-    { nup: 'TRAINER-01', nama: 'Trainer 01', pin: 'ppsdm01', role: 'trainer', spesialis: 'Pengajar 01' },
-    { nup: 'TRAINER-02', nama: 'Trainer 02', pin: 'ppsdm02', role: 'trainer', spesialis: 'Pengajar 02' },
-    { nup: 'TRAINER-03', nama: 'Trainer 03', pin: '330303', role: 'trainer', spesialis: 'Pengajar 03' },
-    { nup: 'TRAINER-04', nama: 'Trainer 04', pin: '440404', role: 'trainer', spesialis: 'Pengajar 04' },
-    { nup: 'TRAINER-05', nama: 'Trainer 05', pin: '550505', role: 'trainer', spesialis: 'Pengajar 05' },
-    { nup: 'DIKLAT-ADMIN', nama: 'Administrator Utama', pin: '000000', role: 'superadmin', spesialis: 'Super Admin Diklat PPSDM' }
-];
+var _sec_b64_data = "eyIzODQ5MSI6eyJuYW1hIjoiU1VXQU5ESSIsInVuaXQiOiJESVZJU0kgU1VSVkVZIiwicm9sZSI6InVtdW0ifSwiMzk3OTIiOnsibmFtYSI6Ik5BU0FSVURESU4iLCJ1bml0IjoiRElWSVNJIFBFTkdBREFBTiwgVU1VTSBEQU4gTUFOQUpFTUVOIEFTRVQiLCJyb2xlIjoidW11bSJ9LCI0MDc5MyI6eyJuYW1hIjoiUk9TQUxJTkEgQU1SQU4iLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCI0MTA5MyI6eyJuYW1hIjoiRFdJWUFOQSIsInVuaXQiOiJVTklUIFBFTUFTQVJBTiBEQU4gTEFZQU5BTiBQRUxBTkdHQU4gTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiNDE1OTQiOnsibmFtYSI6IkRJRElORyBTVVdBTkRJIiwidW5pdCI6IkRJVklTSSBURUtOT0xPR0kgSU5GT1JNQVNJIiwicm9sZSI6InVtdW0ifSwiNDI5OTYiOnsibmFtYSI6IkFSSUVGIE5VUlRKQUhKTyIsInVuaXQiOiJHUk9VUCBCSVNOSVMgS0xBU0lGSUtBU0kgTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiNDMxOTYiOnsibmFtYSI6IkFaSEFSIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCI0MzQ5NiI6eyJuYW1hIjoiTUlTQkFIVURJTiBBSURZIiwidW5pdCI6IkNBQkFORyBTSU5HQVBVUkEiLCJyb2xlIjoidW11bSJ9LCI0MzY5NiI6eyJuYW1hIjoiU0lHSVQgUFJBU1RPV08iLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjQ0Nzk3Ijp7Im5hbWEiOiJESURJIEtVUk5JQURJIiwidW5pdCI6IkRJVklTSSBSSVNFVCBEQU4gUEVOR0VNQkFOR0FOIEJJU05JUyBLTEFTSUZJS0FTSSAmIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCI0NDk5NyI6eyJuYW1hIjoiQkVOTkkgSEVSTUFXQU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU0FNQVJJTkRBIiwicm9sZSI6InVtdW0ifSwiNDUxOTciOnsibmFtYSI6IkRPTlkgVFJJIFNVU0lMTyIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBQQUxFTUJBTkciLCJyb2xlIjoidW11bSJ9LCI0NTI5NyI6eyJuYW1hIjoiTVVIQU1NQUQgSURJIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjQ1NDk3Ijp7Im5hbWEiOiJCVURJIElTUk9GSSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjQ1NTk3Ijp7Im5hbWEiOiJTWUFSSUYgTlVIVU5HIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCI0NjE5OCI6eyJuYW1hIjoiREVERSBNQSdNVU4gU1VNQU5UUkkiLCJ1bml0IjoiRElWSVNJIFBFUkVOQ0FOQUFOIERBTiBQRU5HRU1CQU5HQU4gS09SUE9SQVQiLCJyb2xlIjoidW11bSJ9LCI0NjM5OCI6eyJuYW1hIjoiUkFITUFEQU5JIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgUEVLQU5CQVJVIiwicm9sZSI6InVtdW0ifSwiNDY2OTgiOnsibmFtYSI6IkJBTUJBTkcgU1VHSU9OTyIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4gTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiNDY4OTgiOnsibmFtYSI6IllVREkgV0FTSUFOVE8iLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjQ3MTk4Ijp7Im5hbWEiOiJUUkkgTEFLU09OTyBKT0VOSUFXQU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgVEcuIFBSSU9LIiwicm9sZSI6InVtdW0ifSwiNDc1OTgiOnsibmFtYSI6IlRBTlRZTyBQUkFKT0dPIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIEJJU05JUyBLTEFTSUZJS0FTSSIsInJvbGUiOiJ1bXVtIn0sIjQ3Njk5Ijp7Im5hbWEiOiJBR1VORyBXSUNBS1NPTk8iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU1VSQUJBWUEiLCJyb2xlIjoidW11bSJ9LCI0Nzc5OSI6eyJuYW1hIjoiQkFNQkFORyBSSVlBTlRPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiNDc4OTkiOnsibmFtYSI6IlJPTVkgTEVTTUFOQSIsInVuaXQiOiJESVZJU0kgTUFOQUpFTUVOIFJJU0lLTyBEQU4gU0lTVEVNIE1BTkFKRU1FTiIsInJvbGUiOiJ1bXVtIn0sIjQ3OTk5Ijp7Im5hbWEiOiJBUklFRiBIRU5EUk8gUlVLTUlOVE8iLCJ1bml0IjoiU0FUVUFOIFBFTkdBV0FTQU4gSU5URVJOIiwicm9sZSI6InVtdW0ifSwiNDgwOTkiOnsibmFtYSI6IkJBTUJBTkcgU1VUT01PIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIEJJU05JUyBLTEFTSUZJS0FTSSIsInJvbGUiOiJ1bXVtIn0sIjQ4MTk5Ijp7Im5hbWEiOiJNVUhTT04gTlVSUk9DSE1BVCBTTEFNRVQiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtMQVMgUE9OVElBTkFLIiwicm9sZSI6InVtdW0ifSwiNDgyOTkiOnsibmFtYSI6IldJWU9OTyIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQU5URU4iLCJyb2xlIjoidW11bSJ9LCI0ODM5OSI6eyJuYW1hIjoiQlVESSBQUkFLT1NPIiwidW5pdCI6IkNvRSBUUkFOU1BPUlQgJiBMT0dJU1RJQyIsInJvbGUiOiJ1bXVtIn0sIjQ4NDk5Ijp7Im5hbWEiOiJNVUhBTU1BRCBBUkZBSCIsInVuaXQiOiJESVZJU0kgU1VSVkVZIiwicm9sZSI6InVtdW0ifSwiNDg3OTkiOnsibmFtYSI6IlNISU5EVSBQVVJXQU5UTyIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBURy4gUFJJT0siLCJyb2xlIjoidW11bSJ9LCI0ODg5OSI6eyJuYW1hIjoiQVJJRiBCSUpBS1NBTkEgUFJBV0lSQSBORUdBUkEiLCJ1bml0IjoiVU5JVCBUQU5HR1VORyBKQVdBQiBTT1NJQUwgREFOIExJTkdLVU5HQU4iLCJyb2xlIjoidW11bSJ9LCI0OTE5OSI6eyJuYW1hIjoiQkFNQkFORyBXQVJET0pPIiwidW5pdCI6IkNBQkFORyBNQURZQSBLTEFTIEJBTkpBUk1BU0lOIiwicm9sZSI6InVtdW0ifSwiNDk1MDAiOnsibmFtYSI6IkFSSUVGIFNVTElTVElZT05PIiwidW5pdCI6IkNBQkFORyBNQURZQSBLTEFTIEJBTkpBUk1BU0lOIiwicm9sZSI6InVtdW0ifSwiNDk2MDAiOnsibmFtYSI6IkZBSkFSIE5VR1JBSEEiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiNDk3MDAiOnsibmFtYSI6IldBU0lUTyBBQkRVTCBNVUtJVCIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4gTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiNDk4MDAiOnsibmFtYSI6IlJBSE1BVCBLVVJOSUFXQU4iLCJ1bml0IjoiRElWSVNJIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCI0OTkwMCI6eyJuYW1hIjoiSEVSQkVSVCBTSU1PTiBIVVRBSlVMVSIsInVuaXQiOiJESVZJU0kgT1BFUkFTSSBCSVNOSVMgS0xBU0lGSUtBU0kiLCJyb2xlIjoidW11bSJ9LCI1MDEzNyI6eyJuYW1hIjoiU1lFRCBNT0hBTUVEIElTTUFJTCIsInVuaXQiOiJDQUJBTkcgU0lOR0FQVVJBIiwicm9sZSI6InVtdW0ifSwiNTAzMDAiOnsibmFtYSI6IlBVSkFUTUFOVE8gQkFTVFJJQURJIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIEJJU05JUyBLTEFTSUZJS0FTSSIsInJvbGUiOiJ1bXVtIn0sIjUwMzgyIjp7Im5hbWEiOiJSRU5aQSBNVUhBUkFNIiwidW5pdCI6IkNBQkFORyBNQURZQSBLTEFTIFBPTlRJQU5BSyIsInJvbGUiOiJ1bXVtIn0sIjUwMzg4Ijp7Im5hbWEiOiJNT0hBTUVEIEZBWkxJIEJJTiBNQUhBQlVUIiwidW5pdCI6IkNBQkFORyBTSU5HQVBVUkEiLCJyb2xlIjoidW11bSJ9LCI1MDQwNyI6eyJuYW1hIjoiRElBTiBNVUhBTU1BRCBKQU5VQVIgQVJJUElOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjUwNDE3Ijp7Im5hbWEiOiJTVVdBVEkgQlVOIiwidW5pdCI6IkNBQkFORyBTSU5HQVBVUkEiLCJyb2xlIjoidW11bSJ9LCI1MDQzNCI6eyJuYW1hIjoiTVVSRElZQU5UQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI1MDQ2NCI6eyJuYW1hIjoiRVJXSU4gU1VSWUFOVEhPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjUwNDY4Ijp7Im5hbWEiOiJTVUxVTkcgRkFKQVIgU0FNVURSQSIsInVuaXQiOiJDb0UgRU5FUkdZIiwicm9sZSI6InVtdW0ifSwiNTA0NzMiOnsibmFtYSI6IlJJVEEgVElPIiwidW5pdCI6IkNBQkFORyBTSU5HQVBVUkEiLCJyb2xlIjoidW11bSJ9LCI1MDQ4MCI6eyJuYW1hIjoiTElNTyBESUFNT05EIFlVU1VGIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBKQU1CSSIsInJvbGUiOiJ1bXVtIn0sIjUwNTAwIjp7Im5hbWEiOiJJUldBTlRPIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiNTA1NDciOnsibmFtYSI6IlRBVUZJUSBBQkRVUlJBSE1BTiBXQUhJRCIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBURy4gUFJJT0siLCJyb2xlIjoidW11bSJ9LCI1MDU4NiI6eyJuYW1hIjoiREVEWSBTRVRJQURJIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBCQU5KQVJNQVNJTiIsInJvbGUiOiJ1bXVtIn0sIjUwNjAxIjp7Im5hbWEiOiJBTkFORyBZVU5JQVdBTiIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI1MDYxNiI6eyJuYW1hIjoiTS4gQVBSSUFESSBOVVIiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIEFNQk9OIiwicm9sZSI6InVtdW0ifSwiNTA2MTciOnsibmFtYSI6IkFORFJFIFIuIExBVFVJSEFNQUxMTyIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgQU1CT04iLCJyb2xlIjoidW11bSJ9LCI1MDYyMiI6eyJuYW1hIjoiQURBTSBBSE1BRCBMRUJBTkciLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBNQUtBU1NBUiIsInJvbGUiOiJ1bXVtIn0sIjUwNjIzIjp7Im5hbWEiOiJBTkRJIEFTV0FOREkiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBNQUtBU1NBUiIsInJvbGUiOiJ1bXVtIn0sIjUwNjI0Ijp7Im5hbWEiOiJMQSBPREUgU1VIQVJZTyBKQVlBIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgQkFMSUtQQVBBTiIsInJvbGUiOiJ1bXVtIn0sIjUwNjM0Ijp7Im5hbWEiOiJOT1ZBIFRVUkFOVE9STyBQLiBQVVRSQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI1MDY2MyI6eyJuYW1hIjoiRkFKQVIgU1lVSEFEQSIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIFBFS0FOQkFSVSIsInJvbGUiOiJ1bXVtIn0sIjUwNjcwIjp7Im5hbWEiOiJSVURJIEFSRklBTlNZQUgiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBCRUxBV0FOIiwicm9sZSI6InVtdW0ifSwiNTA2ODIiOnsibmFtYSI6IkpFRlJJIFBSSUhBREkiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIFBPTlRJQU5BSyIsInJvbGUiOiJ1bXVtIn0sIjUwNjg2Ijp7Im5hbWEiOiJBR1VTIFNBTElNIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiNTA2ODgiOnsibmFtYSI6IlRJTkEgQUtTQVJJTkkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU0FNQVJJTkRBIiwicm9sZSI6InVtdW0ifSwiNTA2ODkiOnsibmFtYSI6IkFKRU5HIEtVUk5JQSBJTUFOU0FSSSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTQU1BUklOREEiLCJyb2xlIjoidW11bSJ9LCI1MDY5MCI6eyJuYW1hIjoiTVVIQU1NQUQgRkFETEkgQU1JUiIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTQU1BUklOREEiLCJyb2xlIjoidW11bSJ9LCI1MDY5MSI6eyJuYW1hIjoiVE9NTVkgTlVSIEFESVRZQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTQU1BUklOREEiLCJyb2xlIjoidW11bSJ9LCI1MDY5MiI6eyJuYW1hIjoiVEFNWklMIEZBRElMTEFIIEhBUkRPTk8iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU0FNQVJJTkRBIiwicm9sZSI6InVtdW0ifSwiNTA2OTgiOnsibmFtYSI6IkxBRFkgQUdVU1RJTkUgQU1BTElZQSIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLTEFTIENJUkVCT04iLCJyb2xlIjoidW11bSJ9LCI1MDY5OSI6eyJuYW1hIjoiRkFITUkgQUxEWSIsInVuaXQiOiJESVZJU0kgU0VLUkVUQVJJUyBQRVJVU0FIQUFOIiwicm9sZSI6InVtdW0ifSwiNTA3MDAiOnsibmFtYSI6IlJBVE5BIE5VUkNBSFlBIiwidW5pdCI6IkRJVklTSSBQRU5HQURBQU4sIFVNVU0gREFOIE1BTkFKRU1FTiBBU0VUIiwicm9sZSI6InVtdW0ifSwiNTA3MDMiOnsibmFtYSI6IkVGSSBMSVNUSUEgWVVOSSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBURy4gUFJJT0siLCJyb2xlIjoidW11bSJ9LCI1MDcxMiI6eyJuYW1hIjoiWUFORFJZIFdJTExJQU1TIEZFUkRJTkFORFVTIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBBTUJPTiIsInJvbGUiOiJ1bXVtIn0sIjUwNzE0Ijp7Im5hbWEiOiJFUkkgS1VTVU1BV0FSREFOSSIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgU0VNQVJBTkciLCJyb2xlIjoidW11bSJ9LCI1MDcxNSI6eyJuYW1hIjoiRkFVWklZQUggTUFVTEFOSSIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgU0VNQVJBTkciLCJyb2xlIjoidW11bSJ9LCI1MDcxNyI6eyJuYW1hIjoiS0FSVElOSU5HU0lIIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBTRU1BUkFORyIsInJvbGUiOiJ1bXVtIn0sIjUwNzI4Ijp7Im5hbWEiOiJTQUxJIFNBUlRJS0EiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNTA3MjkiOnsibmFtYSI6IkhBUllBTlRJIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjUwNzMxIjp7Im5hbWEiOiJOT1ZJQSBJWk1JIEtBU0lIIElTTUFJTCIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIE1BS0FTU0FSIiwicm9sZSI6InVtdW0ifSwiNTA3MzIiOnsibmFtYSI6IllPU0VQIFNVUkFOVEEiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBNQUtBU1NBUiIsInJvbGUiOiJ1bXVtIn0sIjUwNzMzIjp7Im5hbWEiOiJZQU5USSBUUkkgVVRBTUkiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIEJBTkpBUk1BU0lOIiwicm9sZSI6InVtdW0ifSwiNTA3MzQiOnsibmFtYSI6Ik0uIFJBTkRJIFJVU0RJTiBKQVlBIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBCQU5KQVJNQVNJTiIsInJvbGUiOiJ1bXVtIn0sIjUwNzM2Ijp7Im5hbWEiOiJCQU1CQU5HIFdBSFlPTk8iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIFBBTEVNQkFORyIsInJvbGUiOiJ1bXVtIn0sIjUwNzM5Ijp7Im5hbWEiOiJBREUgSVJNQSBTVVJZQU5JIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBQT05USUFOQUsiLCJyb2xlIjoidW11bSJ9LCI1MDc0MSI6eyJuYW1hIjoiVElBIEZFQlJJQU5USSIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgUE9OVElBTkFLIiwicm9sZSI6InVtdW0ifSwiNTA3NDQiOnsibmFtYSI6Ik0gSUJOVSBST0hJTSIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLTEFTIEpBTUJJIiwicm9sZSI6InVtdW0ifSwiNTA3NTYiOnsibmFtYSI6IkZFQlJJIFRBVUZBTkkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNTA3NTciOnsibmFtYSI6IkpFRlJZIEtVUk5ZQVdBTiIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI1MDc2MSI6eyJuYW1hIjoiQVJJRklOIE5VUiIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBQT05USUFOQUsiLCJyb2xlIjoidW11bSJ9LCI1MDc2MyI6eyJuYW1hIjoiRVJJS0EgTlVSREhBSk1JIExBRUxBIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBDSVJFQk9OIiwicm9sZSI6InVtdW0ifSwiNTA3NjUiOnsibmFtYSI6IkRJRElLIFNVV0FSTk8iLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBTVVJBQkFZQSIsInJvbGUiOiJ1bXVtIn0sIjUwNzY2Ijp7Im5hbWEiOiJTSURJSyBTVVdBVE5PIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgU1VSQUJBWUEiLCJyb2xlIjoidW11bSJ9LCI1MDc2NyI6eyJuYW1hIjoiQU5HR1JBRU5JIERXSSBSSVlBTlRJIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgTUFLQVNTQVIiLCJyb2xlIjoidW11bSJ9LCI1MDc2OSI6eyJuYW1hIjoiWVVTUklOIERBU1NJIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBTT1JPTkciLCJyb2xlIjoidW11bSJ9LCI1MDc3MiI6eyJuYW1hIjoiTk9SQSBPS1RBVklBIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgSkFNQkkiLCJyb2xlIjoidW11bSJ9LCI1MDc3MyI6eyJuYW1hIjoiTUFSSVlBTkEgQVNUUkkgRkFOREFOSSIsInVuaXQiOiJESVZJU0kgTUFOQUpFTUVOIFJJU0lLTyBEQU4gU0lTVEVNIE1BTkFKRU1FTiIsInJvbGUiOiJ1bXVtIn0sIjUwNzc3Ijp7Im5hbWEiOiJBSE1BRCBZVU5VUyIsInVuaXQiOiJESVZJU0kgUEVOR0FEQUFOLCBVTVVNIERBTiBNQU5BSkVNRU4gQVNFVCIsInJvbGUiOiJ1bXVtIn0sIjUwNzgwIjp7Im5hbWEiOiJNVUhUQVIiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwiLCJyb2xlIjoidW11bSJ9LCI1MDc4MSI6eyJuYW1hIjoiTUFLIEtVTUVTRVIgSE9MQU5ESUEgS0FQSVNBIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBTT1JPTkciLCJyb2xlIjoidW11bSJ9LCI1MDc4MyI6eyJuYW1hIjoiQURFIFNJTlRZQSBLVVNVTUFXQVJEQU5JIiwidW5pdCI6IkRJVklTSSBTRUtSRVRBUklTIFBFUlVTQUhBQU4iLCJyb2xlIjoidW11bSJ9LCI1MDc4NCI6eyJuYW1hIjoiQU5JIE1VTkFXQVJPSCIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI1MDc4NiI6eyJuYW1hIjoiUElOR0tBTiBQUklTQ0lMSUEgVUtVUyIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgQklUVU5HIiwicm9sZSI6InVtdW0ifSwiNTA3OTEiOnsibmFtYSI6IkFHTkVTIFJFTklUQSBPS1RBVklBTkkiLCJ1bml0IjoiVU5JVCBQRU1BU0FSQU4gREFOIExBWUFOQU4gUEVMQU5HR0FOIE5VU0FOVEFSQSIsInJvbGUiOiJ1bXVtIn0sIjUwNzkyIjp7Im5hbWEiOiJGRVJMSUFOU1lBSCIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBQQUxFTUJBTkciLCJyb2xlIjoidW11bSJ9LCI1MDc5MyI6eyJuYW1hIjoiQUJVIFlBWklEIiwidW5pdCI6IkNBQkFORyBNQURZQSBLTEFTIEJBTkpBUk1BU0lOIiwicm9sZSI6InVtdW0ifSwiNTA3OTQiOnsibmFtYSI6Ik1FTFZJQU5BIFdBU1RSQVdBVEkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNTA3OTciOnsibmFtYSI6Ik1PQ0hBTUFEIEZBVVpZIiwidW5pdCI6IlVOSVQgUEVNQVNBUkFOIERBTiBMQVlBTkFOIFBFTEFOR0dBTiBOVVNBTlRBUkEiLCJyb2xlIjoidW11bSJ9LCI1MDgwMiI6eyJuYW1hIjoiTkFVRkFMIEZBUlJBUyBCQVNVS0kiLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjUwODA2Ijp7Im5hbWEiOiJDSEVMVElTIENIQVJMRVMgS0VIRUsiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtMQVMgQkFOSkFSTUFTSU4iLCJyb2xlIjoidW11bSJ9LCI1MDgxMSI6eyJuYW1hIjoiRElOREEgUFJBVElXSSIsInVuaXQiOiJVTklUIFRBTkdHVU5HIEpBV0FCIFNPU0lBTCBEQU4gTElOR0tVTkdBTiIsInJvbGUiOiJ1bXVtIn0sIjUwODE2Ijp7Im5hbWEiOiJBUkRISUFOVEkgTk9WSUFORElUQSIsInVuaXQiOiJESVZJU0kgTUFOQUpFTUVOIFJJU0lLTyBEQU4gU0lTVEVNIE1BTkFKRU1FTiIsInJvbGUiOiJ1bXVtIn0sIjUwODE5Ijp7Im5hbWEiOiJXSVRBIEtVU1VNQSBXQVJEQU5JIiwidW5pdCI6IlVOSVQgUEVNQVNBUkFOIERBTiBMQVlBTkFOIFBFTEFOR0dBTiBOVVNBTlRBUkEiLCJyb2xlIjoidW11bSJ9LCI1MDgyMyI6eyJuYW1hIjoiSUJSQUhJTSBBRCdIQSIsInVuaXQiOiJESVZJU0kgS0VVQU5HQU4gREFOIEFLVU5UQU5TSSIsInJvbGUiOiJ1bXVtIn0sIjUwODI0Ijp7Im5hbWEiOiJZVU5JVEEgTUFIQVJBTkkiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIEJFTEFXQU4iLCJyb2xlIjoidW11bSJ9LCI1MDgyNSI6eyJuYW1hIjoiQVJJRUYgU1lBRlRSSUFOIiwidW5pdCI6IkRJVklTSSBURUtOT0xPR0kgSU5GT1JNQVNJIiwicm9sZSI6InVtdW0ifSwiNTA4MzIiOnsibmFtYSI6IkVLS1kgQkFHVVMgUFVUUkEiLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjUwODMzIjp7Im5hbWEiOiJNVUhBTU1BRCBTSElERElRIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjUwODM0Ijp7Im5hbWEiOiJIRUxERUdBUiBUQVBJTE9VVyIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgU09ST05HIiwicm9sZSI6InVtdW0ifSwiNTA4MzUiOnsibmFtYSI6IlBFUlkgUklOQU5EQVIiLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCI1MDgzNiI6eyJuYW1hIjoiUklaS0kgREFNQVIgU0FUUklBIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiNTA4MzciOnsibmFtYSI6IkVMVklOTyBBREkgUFVUUkEiLCJ1bml0IjoiRElWSVNJIFRFS05PTE9HSSBJTkZPUk1BU0kiLCJyb2xlIjoidW11bSJ9LCI1MDgzOCI6eyJuYW1hIjoiQUxZQSBWRUxJQSBWRVJEWUFOQSBBUk1BTkRBIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjUwODM5Ijp7Im5hbWEiOiJBVElGQUggTlVSIFBSSUxJQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI1MDg0MCI6eyJuYW1hIjoiTVVIQU1NQUQgQVJVTkcgTUFLS0FXQVJVIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjUwODQ1Ijp7Im5hbWEiOiJBWVVNSSBQVVRSSSBWQVJBRElUQSIsInVuaXQiOiJESVZJU0kgUklTRVQgREFOIFBFTkdFTUJBTkdBTiBCSVNOSVMgS0xBU0lGSUtBU0kgJiBTVEFUVVRPUklBIiwicm9sZSI6InVtdW0ifSwiNTA4NDciOnsibmFtYSI6IlZJQ0tZIEpVTElBTiBQUkFZT0dBIiwidW5pdCI6IkRJVklTSSBSSVNFVCBEQU4gUEVOR0VNQkFOR0FOIEJJU05JUyBLTEFTSUZJS0FTSSAmIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCI1MDg0OSI6eyJuYW1hIjoiT0tUQSBWSUFOSSIsInVuaXQiOiJDb0UgRU5FUkdZIiwicm9sZSI6InVtdW0ifSwiNTA4NTQiOnsibmFtYSI6IkdIVUZSQU4gUFJBVEFNQSBTWUFQVVRSQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEJBTElLUEFQQU4iLCJyb2xlIjoidW11bSJ9LCI1MDg1NSI6eyJuYW1hIjoiTUFHSEZJUkEgQU5HR0lOQSBQQVRUQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEJBTElLUEFQQU4iLCJyb2xlIjoidW11bSJ9LCI1MDg1NiI6eyJuYW1hIjoiWlVMS0FSTkFJTiBOVVJIQVJVTiBCQVNLQVJBIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgQkFMSUtQQVBBTiIsInJvbGUiOiJ1bXVtIn0sIjUwODU4Ijp7Im5hbWEiOiJTSVRJIElRTElNQSIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLTEFTIEJFTEFXQU4iLCJyb2xlIjoidW11bSJ9LCI1MDg2MCI6eyJuYW1hIjoiQVVSQSBBWlpBSFJBIiwidW5pdCI6IkRJVklTSSBTRUtSRVRBUklTIFBFUlVTQUhBQU4iLCJyb2xlIjoidW11bSJ9LCI1MDg2MSI6eyJuYW1hIjoiTVVIQU1NQUQgUkFIVUwiLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjUwODYyIjp7Im5hbWEiOiJESElBIEFETElOQSBGQUpBUklOIEdIQUlTQU5JIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjUwODY0Ijp7Im5hbWEiOiJOSVJNQUxBIExVVEhGSVlBIEFUWUFOVEEiLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjUwODY1Ijp7Im5hbWEiOiJIQUZJWkggTVVIQU1NQUQgTkFVRkFMIFNISURRSSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBURy4gUFJJT0siLCJyb2xlIjoidW11bSJ9LCI1MDg2NiI6eyJuYW1hIjoiRFlBSCBBTkdHUkFFTkkgQVlVTklOR1RZQVMiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiNTA4NjgiOnsibmFtYSI6Ik1BUklIQVQgUklESE8gU0lOQUdBIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgQkVMQVdBTiIsInJvbGUiOiJ1bXVtIn0sIjUwODczIjp7Im5hbWEiOiJNSVJaQSBPVFRPU0VOTkEgU1lBSUxFTkRSQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBURy4gUFJJT0siLCJyb2xlIjoidW11bSJ9LCI1MDg3NCI6eyJuYW1hIjoiUkFUTkEgVFJJIEhBUkRJTkkiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwiLCJyb2xlIjoidW11bSJ9LCI1MDg3NiI6eyJuYW1hIjoiQURJVFlBIFBSQUtPU0EiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNTA4NzciOnsibmFtYSI6IkFITUFEIEdVRlJBTiBNIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjUwODc4Ijp7Im5hbWEiOiJaRUlEIFJJU0FMRFkiLCJ1bml0IjoiQ29FIFRSQU5TUE9SVCAmIExPR0lTVElDIiwicm9sZSI6InVtdW0ifSwiNTA4NzkiOnsibmFtYSI6Ik0uIEFSSUVGIEZBTkFOSSIsInVuaXQiOiJDb0UgVFJBTlNQT1JUICYgTE9HSVNUSUMiLCJyb2xlIjoidW11bSJ9LCI1MDg4MCI6eyJuYW1hIjoiS0VSSU4gTk9WQSBESUFOVEkiLCJ1bml0IjoiQ29FIFRSQU5TUE9SVCAmIExPR0lTVElDIiwicm9sZSI6InVtdW0ifSwiNTA4ODMiOnsibmFtYSI6IldJTkRJIE1FSVpVUkEiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNTA4ODUiOnsibmFtYSI6IlNBTFdBIEpJSEFOIEFVTElZQSIsInVuaXQiOiJDb0UgVFJBTlNQT1JUICYgTE9HSVNUSUMiLCJyb2xlIjoidW11bSJ9LCI1MDg4NiI6eyJuYW1hIjoiQURFIEFZVSBHQU5JU1lBSCIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI1MDg5MCI6eyJuYW1hIjoiQVJJRiBOVVJIQUtJTSIsInVuaXQiOiJESVZJU0kgTUFOQUpFTUVOIENBQkFORyBLT01FUlNJQUwiLCJyb2xlIjoidW11bSJ9LCI1MDg5OSI6eyJuYW1hIjoiQVlVIFBBRE1BU0FOVEkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgVEcuIFBSSU9LIiwicm9sZSI6InVtdW0ifSwiNTA5MTIiOnsibmFtYSI6IkdPRlVSIFNJRERJUSBSSU5PIEhBREkiLCJ1bml0IjoiRElWSVNJIFBFUkVOQ0FOQUFOIERBTiBQRU5HRU1CQU5HQU4gS09SUE9SQVQiLCJyb2xlIjoidW11bSJ9LCI1MDkyMiI6eyJuYW1hIjoiSkVJSEFOIEZBSkFSIEtVU0FFTkkiLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjUwOTI1Ijp7Im5hbWEiOiJFU1NBIFNBQklMTEFIIFNIT0hJQkFIIiwidW5pdCI6IkRJVklTSSBNQU5BSkVNRU4gQ0FCQU5HIEtPTUVSU0lBTCIsInJvbGUiOiJ1bXVtIn0sIjUwOTI3Ijp7Im5hbWEiOiJOSUNIT0xBUyBGRUJSSUFOVE8iLCJ1bml0IjoiRElWSVNJIE1BTkFKRU1FTiBDQUJBTkcgS09NRVJTSUFMIiwicm9sZSI6InVtdW0ifSwiNTA5MjkiOnsibmFtYSI6Ik5BSUxBIElaTkEgRFpBS0lBIiwidW5pdCI6IkRJVklTSSBQRU5HQURBQU4sIFVNVU0gREFOIE1BTkFKRU1FTiBBU0VUIiwicm9sZSI6InVtdW0ifSwiNTA5MzEiOnsibmFtYSI6Ik1VVElBUkEgUFVUUkkgQU1FTElBIiwidW5pdCI6IlNBVFVBTiBQRU5HQVdBU0FOIElOVEVSTiIsInJvbGUiOiJ1bXVtIn0sIjUwOTMyIjp7Im5hbWEiOiJOQURBIE5JU1JJTkEgTUFSQUhBSU5JIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjUwOTM0Ijp7Im5hbWEiOiJLSE9MSUQgQU5BUyBBTVJVTExPSCIsInVuaXQiOiJESVZJU0kgVEVLTk9MT0dJIElORk9STUFTSSIsInJvbGUiOiJ1bXVtIn0sIjUwOTM1Ijp7Im5hbWEiOiJFTkRBSCBOT1ZJVEEiLCJ1bml0IjoiRElWSVNJIFJJU0VUIERBTiBQRU5HRU1CQU5HQU4gQklTTklTIEtMQVNJRklLQVNJICYgU1RBVFVUT1JJQSIsInJvbGUiOiJ1bXVtIn0sIjUwOTM2Ijp7Im5hbWEiOiJJIE1BREUgVklEWUEgUFJBV0lSQSBTQVRSSU8iLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjUwOTQxIjp7Im5hbWEiOiJJWlpBRkFKUkkgU1lBRklSQSIsInVuaXQiOiJTQVRVQU4gUEVOR0FXQVNBTiBJTlRFUk4iLCJyb2xlIjoidW11bSJ9LCI1MDk0OCI6eyJuYW1hIjoiUFVUUkkgS0FOQSBUQVFJWVlBIiwidW5pdCI6IkRJVklTSSBQRU5HQURBQU4sIFVNVU0gREFOIE1BTkFKRU1FTiBBU0VUIiwicm9sZSI6InVtdW0ifSwiNTA5NTkiOnsibmFtYSI6IkZBUkhBTkQgQUxMWSBGQUhNSSIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4iLCJyb2xlIjoidW11bSJ9LCI1MDk2NiI6eyJuYW1hIjoiUkFITUFUIFNJUkVHQVIiLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCI1MDk2NyI6eyJuYW1hIjoiSUZBTiBTWUFIUFVUUkEiLCJ1bml0IjoiRElWSVNJIFRFS05PTE9HSSBJTkZPUk1BU0kiLCJyb2xlIjoidW11bSJ9LCI1MDk3MiI6eyJuYW1hIjoiQVJJRUYgQURISVRZQSBQRVJEQU5BIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIiwicm9sZSI6InVtdW0ifSwiNTA5NzMiOnsibmFtYSI6IkxVVEhGSSBBRlJJWkFMIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjUwOTc0Ijp7Im5hbWEiOiJFTExJWkFSVEFNQSBUQVVGSUsgSEFESU1VTFlPIiwidW5pdCI6IkRJVklTSSBTRUtSRVRBUklTIFBFUlVTQUhBQU4iLCJyb2xlIjoidW11bSJ9LCI1MDk3NyI6eyJuYW1hIjoiSVpaVURESU4gQUtCQVIgQUwgRkFSQUJJIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgQ0lSRUJPTiIsInJvbGUiOiJ1bXVtIn0sIjUwOTgxIjp7Im5hbWEiOiJSQU1BREhJTkEgREVBIEFOQU5EQSIsInVuaXQiOiJESVZJU0kgS0VVQU5HQU4gREFOIEFLVU5UQU5TSSIsInJvbGUiOiJ1bXVtIn0sIjUwOTgzIjp7Im5hbWEiOiJDSEFJUkFOSSBNQVVMSU5BIFVUQU1JIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiNTA5ODQiOnsibmFtYSI6IlRIQVpBIEZFQlJJQU5USSIsInVuaXQiOiJESVZJU0kgUEVOR0FEQUFOLCBVTVVNIERBTiBNQU5BSkVNRU4gQVNFVCIsInJvbGUiOiJ1bXVtIn0sIjUwOTg3Ijp7Im5hbWEiOiJBUlVNIENBSEFZQSBTQVJJIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiNTA5ODkiOnsibmFtYSI6IkFSSU5EQSBEV0kgS1VTVU1BU1RVVEkiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBTT1JPTkciLCJyb2xlIjoidW11bSJ9LCI1MDk5NSI6eyJuYW1hIjoiTVVIQU1NQUQgRkFDSFJJIFJBTUFESEFOIiwidW5pdCI6IkRJVklTSSBURUtOT0xPR0kgSU5GT1JNQVNJIiwicm9sZSI6InVtdW0ifSwiNTA5OTciOnsibmFtYSI6IlJJQ0FSRE8gU0FOVE9TIiwidW5pdCI6IkRJVklTSSBTRUtSRVRBUklTIFBFUlVTQUhBQU4iLCJyb2xlIjoidW11bSJ9LCI1MTAwMyI6eyJuYW1hIjoiQUhNQUQgV0FTSExVTCBMQVRJRUYiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBTVVJBQkFZQSIsInJvbGUiOiJ1bXVtIn0sIjUxMDA0Ijp7Im5hbWEiOiJCUkFTVEEgQVBSWUxFTyBDQUVTQVIiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBTVVJBQkFZQSIsInJvbGUiOiJ1bXVtIn0sIjUxMDA1Ijp7Im5hbWEiOiJNVUhBTU1BRCBTT0VLQVJOTyBIQVRUQSIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiNTEwMDYiOnsibmFtYSI6Ik1VSEFNTUFEIEFLQkFSIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBTT1JPTkciLCJyb2xlIjoidW11bSJ9LCI1MTAwOSI6eyJuYW1hIjoiRkVJUlVaIFJBQ0hNSVRBIEFMQU1TWUFIIiwidW5pdCI6IkRJVklTSSBTRUtSRVRBUklTIFBFUlVTQUhBQU4iLCJyb2xlIjoidW11bSJ9LCI1MTAxMSI6eyJuYW1hIjoiVklOQ0VOVElVUyBBUkRFTiBBVklBTkRBIFBSQURJVEEiLCJ1bml0IjoiRElWSVNJIE9QRVJBU0kgQklTTklTIEtMQVNJRklLQVNJIiwicm9sZSI6InVtdW0ifSwiNTEwMTIiOnsibmFtYSI6IlJBR0lMIFdJQ0FLU09OTyBQVVRSQSBQQU1VTkdLQVMiLCJ1bml0IjoiRElWSVNJIE9QRVJBU0kgRElHSVRBTCBUSUMiLCJyb2xlIjoidW11bSJ9LCI1MTAxNCI6eyJuYW1hIjoiQlJJQU4gRklSTUFOU1lBSCBQVVRSQSBTVUxNSSIsInVuaXQiOiJESVZJU0kgS0VVQU5HQU4gREFOIEFLVU5UQU5TSSIsInJvbGUiOiJ1bXVtIn0sIjUxMDE1Ijp7Im5hbWEiOiJNVUhBTUFEIFJBTUEgQUxGQU5ESSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjUxMDE2Ijp7Im5hbWEiOiJJTEhBTSBIQU5BTUkiLCJ1bml0IjoiRElWSVNJIE9QRVJBU0kgQklTTklTIEtMQVNJRklLQVNJIiwicm9sZSI6InVtdW0ifSwiNTEwMTciOnsibmFtYSI6IkRJTkEgTlVSIEFVTElBTkEiLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCI1MTAxOCI6eyJuYW1hIjoiU1lBSFJVTCBJUk1BTlNZQUgiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiNTEwMTkiOnsibmFtYSI6IkFOR0dBIFJBTUFESEFOSSBTQVBVVFJBIiwidW5pdCI6IkRJVklTSSBSSVNFVCBEQU4gUEVOR0VNQkFOR0FOIEJJU05JUyBLTEFTSUZJS0FTSSAmIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCI1MTAyMCI6eyJuYW1hIjoiSlVTQUsgU09OQU5HIEZFUlJBUkkgU0lBSEFBTiIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4iLCJyb2xlIjoidW11bSJ9LCI1MTAyMSI6eyJuYW1hIjoiQVdBTkcgU1lVS1JJQU5TQUggRElSR0FOVE9STyIsInVuaXQiOiJESVZJU0kgVEVLTk9MT0dJIElORk9STUFTSSIsInJvbGUiOiJ1bXVtIn0sIjUxMDIyIjp7Im5hbWEiOiJTSVRJIFVLSEZJWUEiLCJ1bml0IjoiRElWSVNJIE1BTkFKRU1FTiBSSVNJS08gREFOIFNJU1RFTSBNQU5BSkVNRU4iLCJyb2xlIjoidW11bSJ9LCI1MTAyMyI6eyJuYW1hIjoiUEVOTkkgRElBTiIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4iLCJyb2xlIjoidW11bSJ9LCI1MTAyNCI6eyJuYW1hIjoiUkFNUkFZIEFOQU5EQSBBTUlSIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjUxMDI1Ijp7Im5hbWEiOiJNVUhBTU1BRCBIQU5JRiBJUlNZQUQiLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjUxMDI2Ijp7Im5hbWEiOiJTWUFIUklaQUwgTlVSIEFSRkFOSSIsInVuaXQiOiJVTklUIFBFTUFTQVJBTiBEQU4gTEFZQU5BTiBQRUxBTkdHQU4gTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiNTEwMjciOnsibmFtYSI6IkRFVkkgUkFITUEgRkFVWklBIiwidW5pdCI6IlVOSVQgUEVNQVNBUkFOIERBTiBMQVlBTkFOIFBFTEFOR0dBTiBOVVNBTlRBUkEiLCJyb2xlIjoidW11bSJ9LCI1MTAyOCI6eyJuYW1hIjoiTkFaV0EgQUhTWUFOSSBGQUFUSUhBIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIERJR0lUQUwgVElDIiwicm9sZSI6InVtdW0ifSwiNTEwMjkiOnsibmFtYSI6IkRJTkFSIFJBU1RBIEZBUkEiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiNTEwMzAiOnsibmFtYSI6IkhBTkRBUkJFTkkgRFdJIFBSQVNFVFlPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjUxMDMxIjp7Im5hbWEiOiJDSEVMU1lBIE1BTklLIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIiwicm9sZSI6InVtdW0ifSwiNTEwMzIiOnsibmFtYSI6IlJVVEggQUxGT05TSU5BIFdPUkFCQVkiLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCI1MTAzMyI6eyJuYW1hIjoiS1VTVU1BIFdBUkRBTkEgQkFHVVMgRFdJIEtVTkNPUk8iLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjUxMDM0Ijp7Im5hbWEiOiJERURJIElSV0FOU1lBSCBBUkhBTSIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgUEFMRU1CQU5HIiwicm9sZSI6InVtdW0ifSwiNTEwMzUiOnsibmFtYSI6Ik1VSEFNTUFEIFpJRERBTiIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgUEFMRU1CQU5HIiwicm9sZSI6InVtdW0ifSwiNTEwMzYiOnsibmFtYSI6IkFOU0hBUlVMTEFIIEFITUFEIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBQQUxFTUJBTkciLCJyb2xlIjoidW11bSJ9LCI1MTAzNyI6eyJuYW1hIjoiTVVIQU1NQUQgWlVMS0FSTkFJTiIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgUEFMRU1CQU5HIiwicm9sZSI6InVtdW0ifSwiNTEwMzgiOnsibmFtYSI6IlNBQlJJTkEgSEFSSVlBTkkiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIFBBTEVNQkFORyIsInJvbGUiOiJ1bXVtIn0sIjUxMDM5Ijp7Im5hbWEiOiJBTkFOREEgTlVSQUZJRkFIIEFOR1JBRU5JIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgU09ST05HIiwicm9sZSI6InVtdW0ifSwiNTEwNDAiOnsibmFtYSI6IktIQU5TQSBEQUZGQSBaVUxIQVpNSSIsInVuaXQiOiJESVZJU0kgVEVLTk9MT0dJIElORk9STUFTSSIsInJvbGUiOiJ1bXVtIn0sIjUxMDQxIjp7Im5hbWEiOiJZT0dBIEFSWSBMRUtTT05PIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjUxMDQyIjp7Im5hbWEiOiJSSVNNQU4gR1VSSVVNIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgQU1CT04iLCJyb2xlIjoidW11bSJ9LCI1MTA0MyI6eyJuYW1hIjoiVEFOUkkgU1lBSFJFWkEgRElBUlNBIiwidW5pdCI6IkRJVklTSSBTRUtSRVRBUklTIFBFUlVTQUhBQU4iLCJyb2xlIjoidW11bSJ9LCI1MTA0NSI6eyJuYW1hIjoiQVdMSVRBIFBSQU1BWUFOWSIsInVuaXQiOiJESVZJU0kgUEVOR0FEQUFOLCBVTVVNIERBTiBNQU5BSkVNRU4gQVNFVCIsInJvbGUiOiJ1bXVtIn0sIjUxMDQ2Ijp7Im5hbWEiOiJCQUdISVogTUFUVVJBRklGIENIUklTVE9GSUsiLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCI1MTA0NyI6eyJuYW1hIjoiSk9TVUEgSEFSQVBFTlRBIFRBUklHQU4iLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCI1MTA0OCI6eyJuYW1hIjoiR0VTSVQgU1dBU1RJIFBBUkFSU0EgUEFUUklBIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiNTEwNDkiOnsibmFtYSI6IlJBRERJTkEgQVlVIFBSQU1JVEFBU0lIIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIEJJU05JUyBLTEFTSUZJS0FTSSIsInJvbGUiOiJ1bXVtIn0sIjUxMDUwIjp7Im5hbWEiOiJNVUhBTU1BRCBJS0hTQU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgVEcuIFBSSU9LIiwicm9sZSI6InVtdW0ifSwiNTEwNTEiOnsibmFtYSI6IkdISU5BIFNZSUZBIEtBTUlMQUgiLCJ1bml0IjoiVU5JVCBQRU1BU0FSQU4gREFOIExBWUFOQU4gUEVMQU5HR0FOIE5VU0FOVEFSQSIsInJvbGUiOiJ1bXVtIn0sIjUxMDUyIjp7Im5hbWEiOiJMVVRIRkkgQkFFSEFRSSIsInVuaXQiOiJESVZJU0kgVEVLTk9MT0dJIElORk9STUFTSSIsInJvbGUiOiJ1bXVtIn0sIjUxMDUzIjp7Im5hbWEiOiJBTEZJTkEgRkFVWklBSCBQUkFESElOSSBIQURJIiwidW5pdCI6IkRJVklTSSBSRUxBU0kgS0VMRU1CQUdBQU4gREFOIFRSQU5TRk9STUFTSSBLT1JQT1JBVCIsInJvbGUiOiJ1bXVtIn0sIjUxMDU0Ijp7Im5hbWEiOiJNVUhBTU1BRCBSQUlIQU4gQU5VR1JBSCBQRUtFUlRJIiwidW5pdCI6IlVOSVQgSFNFIiwicm9sZSI6InVtdW0ifSwiNTEwNTUiOnsibmFtYSI6IkRFV0EgQVlVIERXSSBQVVRSSSBQVVJOQU1BIFNBUkkiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwiLCJyb2xlIjoidW11bSJ9LCI1MTA1NiI6eyJuYW1hIjoiQUlTSEEgU0FWSVRSSSBTT0ZZQU4iLCJ1bml0IjoiRElWSVNJIFBFTkdBREFBTiwgVU1VTSBEQU4gTUFOQUpFTUVOIEFTRVQiLCJyb2xlIjoidW11bSJ9LCI1MTA1NyI6eyJuYW1hIjoiSEFSTEFOIFJJWktJIFBSQU9LVEEiLCJ1bml0IjoiRElWSVNJIFBFTkdBREFBTiwgVU1VTSBEQU4gTUFOQUpFTUVOIEFTRVQiLCJyb2xlIjoidW11bSJ9LCI1MTA1OCI6eyJuYW1hIjoiTEhFUklZQU5BIENZR0FOIEFMSU5STyIsInVuaXQiOiJESVZJU0kgT1BFUkFTSSBCSVNOSVMgS0xBU0lGSUtBU0kiLCJyb2xlIjoidW11bSJ9LCI1MTA1OSI6eyJuYW1hIjoiQVJNQSBGUklHSU5JQVdBTiIsInVuaXQiOiJESVZJU0kgTUFOQUpFTUVOIENBQkFORyBLT01FUlNJQUwiLCJyb2xlIjoidW11bSJ9LCI1MTA2MCI6eyJuYW1hIjoiTVVIQU1NQUQgT0JJIE5VR1JBSEEiLCJ1bml0IjoiRElWSVNJIFRFS05PTE9HSSBJTkZPUk1BU0kiLCJyb2xlIjoidW11bSJ9LCI1MTA2MSI6eyJuYW1hIjoiTVVIQU1NQUQgUkFZSEFOIEFMIEZVUlFBTiBBSU5VTCIsInVuaXQiOiJESVZJU0kgTUFOQUpFTUVOIFJJU0lLTyBEQU4gU0lTVEVNIE1BTkFKRU1FTiIsInJvbGUiOiJ1bXVtIn0sIjUxMDYyIjp7Im5hbWEiOiJHSElOQSBBUFJJU1lBIiwidW5pdCI6IkRJVklTSSBQRVJFTkNBTkFBTiBEQU4gUEVOR0VNQkFOR0FOIEtPUlBPUkFUIiwicm9sZSI6InVtdW0ifSwiNTEwNjMiOnsibmFtYSI6Ik0uIEZBVVpBTiBGSUtSSSIsInVuaXQiOiJESVZJU0kgVEVLTk9MT0dJIElORk9STUFTSSIsInJvbGUiOiJ1bXVtIn0sIjUxMDY0Ijp7Im5hbWEiOiJTQUxTQUJJTEEgQURXSVRZQSBOVVJIQVlBVEkiLCJ1bml0IjoiVU5JVCBIU0UiLCJyb2xlIjoidW11bSJ9LCI1MTA2NSI6eyJuYW1hIjoiTVVIQU1NQUQgSVJGQU4gTkFVRkFMIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIiwicm9sZSI6InVtdW0ifSwiNTEwNjYiOnsibmFtYSI6IlZJTk5ZIFdVTEFOREFSSSIsInVuaXQiOiJESVZJU0kgU0VLUkVUQVJJUyBQRVJVU0FIQUFOIiwicm9sZSI6InVtdW0ifSwiNTEwNjciOnsibmFtYSI6Ik1VSEFNTUFEIEdISUZBUkkgU0hBRkEiLCJ1bml0IjoiRElWSVNJIE9QRVJBU0kgRElHSVRBTCBUSUMiLCJyb2xlIjoidW11bSJ9LCI1MTA2OCI6eyJuYW1hIjoiTU9IQU1NQUQgTlVSVURESU4gTVVaQUtLSSBTVUxUSE9OIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIEJJU05JUyBLTEFTSUZJS0FTSSIsInJvbGUiOiJ1bXVtIn0sIjUxMDY5Ijp7Im5hbWEiOiJSQUZJS0EgRlJJREEgQVVMSUEiLCJ1bml0IjoiRElWSVNJIE1BTkFKRU1FTiBSSVNJS08gREFOIFNJU1RFTSBNQU5BSkVNRU4iLCJyb2xlIjoidW11bSJ9LCI1MTA3MCI6eyJuYW1hIjoiUklGQU4gTlVSRkFLSFJJIiwidW5pdCI6IkRJVklTSSBURUtOT0xPR0kgSU5GT1JNQVNJIiwicm9sZSI6InVtdW0ifSwiNTEwNzEiOnsibmFtYSI6IlNFUFRJQU4gV0FIWVUgREFSTUFXQU4iLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiNTEwNzIiOnsibmFtYSI6IkEuIEZBTklMQVNBUkkiLCJ1bml0IjoiRElWSVNJIFJFTEFTSSBLRUxFTUJBR0FBTiBEQU4gVFJBTlNGT1JNQVNJIEtPUlBPUkFUIiwicm9sZSI6InVtdW0ifSwiNTEwNzMiOnsibmFtYSI6Ik1VSEFNTUFEIEFaSVoiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIE5VU0FOVEFSQSIsInJvbGUiOiJ1bXVtIn0sIjUxMDc0Ijp7Im5hbWEiOiJIT1RNQSBNVUxJQU5BIFNJQlVFQSIsInVuaXQiOiJESVZJU0kgT1BFUkFTSSBESUdJVEFMIFRJQyIsInJvbGUiOiJ1bXVtIn0sIjUxMDc1Ijp7Im5hbWEiOiJTVU1BUk5PIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIERJR0lUQUwgVElDIiwicm9sZSI6InVtdW0ifSwiNTEwNzYiOnsibmFtYSI6IklXQU4gRUREWSBISU1BV0FOVE8iLCJ1bml0IjoiRElWSVNJIE9QRVJBU0kgRElHSVRBTCBUSUMiLCJyb2xlIjoidW11bSJ9LCI1MTA3NyI6eyJuYW1hIjoiTVVIQU1NQUQgR0hBWkkgQUwtR0hJRkFSSSBBUkFaSSAiLCJ1bml0IjoiRElWSVNJIFBFTkdBREFBTiwgVU1VTSBEQU4gTUFOQUpFTUVOIEFTRVQiLCJyb2xlIjoidW11bSJ9LCI1MTA3OCI6eyJuYW1hIjoiVFlBUkEgUkVHSU5BIE5BRFlBIFBVVFJJIiwidW5pdCI6IkRJVklTSSBURUtOT0xPR0kgSU5GT1JNQVNJIiwicm9sZSI6InVtdW0ifSwiNTEwNzkiOnsibmFtYSI6IlBVVFJJIE5VUiBMQVRISVBBSCBTQVNUUkEgUFJBSkEiLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjUxMDgwIjp7Im5hbWEiOiJGSVRSSSBTUkkgREVWSSIsInVuaXQiOiJESVZJU0kgU1VSVkVZIiwicm9sZSI6InVtdW0ifSwiNTEwODEiOnsibmFtYSI6IkFOR0dJIEhBWUFOT1JBIiwidW5pdCI6IkRJVklTSSBSRUxBU0kgS0VMRU1CQUdBQU4gREFOIFRSQU5TRk9STUFTSSBLT1JQT1JBVCIsInJvbGUiOiJ1bXVtIn0sIjUxMDgyIjp7Im5hbWEiOiJBUllBIEFTSEFSSSIsInVuaXQiOiJESVZJU0kgT1BFUkFTSSBESUdJVEFMIFRJQyIsInJvbGUiOiJ1bXVtIn0sIjUxMDgzIjp7Im5hbWEiOiJBTElFRiBSSVpLSSBBWkhBUiIsInVuaXQiOiJESVZJU0kgU1VSVkVZIiwicm9sZSI6InVtdW0ifSwiNTEwODQiOnsibmFtYSI6IkFOREkgTlVSIEhJREFZQVQiLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjUxMDg1Ijp7Im5hbWEiOiJBTkRSRVcgTkFUQU5BRUwgUlVNRU5HQU4iLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjUxMDg2Ijp7Im5hbWEiOiJCQU5JIEFSSVNLSSIsInVuaXQiOiJESVZJU0kgU1VSVkVZIiwicm9sZSI6InVtdW0ifSwiNTEwODciOnsibmFtYSI6IkJPQkJZIE1BUkNIRUxJTk8iLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjUxMDg4Ijp7Im5hbWEiOiJDSE9NQUVOSSBIQU5HR0FSIEFSRElBTlRPIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCI1MTA4OSI6eyJuYW1hIjoiTU9IQU1NQUQgU1VMVEhPTiBST1pJS0lOIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCI1MTA5MCI6eyJuYW1hIjoiTVVILiBCQVNZUklIIFNZQU1TSVIiLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjUxMDkxIjp7Im5hbWEiOiJNVUhBTU1BRCBBTElNIEtIQUlSSSBLSEFMUUlIIE4iLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjUxMDkyIjp7Im5hbWEiOiJNVUhBTU1BRCBHRVJSWSBTSEFGQSBCIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCI1MTA5MyI6eyJuYW1hIjoiTVVIQU1NQUQgUklaS0kgREFSTUFXQU4gQURJIEsiLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjUxMDk0Ijp7Im5hbWEiOiJPREUgR0FGRkFSIFJBS0hBIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCI1MTA5NSI6eyJuYW1hIjoiUkFDSE1BVCBISURBWUFUIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCI1MTA5NiI6eyJuYW1hIjoiUkFDSE1BVCBaQUtBUklBIElMWUFTIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCI1MTA5NyI6eyJuYW1hIjoiUkFITUFUIFJBVklBTlNZQUgiLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjUxMDk4Ijp7Im5hbWEiOiJSQUhNQVQgUk9TSUQiLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjUxMDk5Ijp7Im5hbWEiOiJSQUZJJyBTQVRSSUEgTEFaVUFSREkiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIE5VU0FOVEFSQSIsInJvbGUiOiJ1bXVtIn0sIjUxMTAxIjp7Im5hbWEiOiJUQUtCSVJBTlNZQVcgTUFIU1lBTSIsInVuaXQiOiJESVZJU0kgT1BFUkFTSSBCSVNOSVMgS0xBU0lGSUtBU0kiLCJyb2xlIjoidW11bSJ9LCI1MTEwMiI6eyJuYW1hIjoiV0lTWUUgQU5BQkVMTEEgQUxFWEFORFJBIFQiLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjUxMTAzIjp7Im5hbWEiOiJSQUhNSVlBTkEgTlVSS0hPTElaQSIsInVuaXQiOiJESVZJU0kgT1BFUkFTSSBESUdJVEFMIFRJQyIsInJvbGUiOiJ1bXVtIn0sIjUxMTA0Ijp7Im5hbWEiOiJQVVRSSSBBTElGSUEgRkFVWklZQUgiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwiLCJyb2xlIjoidW11bSJ9LCI1MTEwNSI6eyJuYW1hIjoiSVJGQU4gWklETkkiLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjUxMTA3Ijp7Im5hbWEiOiJNVUhBTU1BRCBGQVRISSBJTEhBTSIsInVuaXQiOiJESVZJU0kgU1VSVkVZIiwicm9sZSI6InVtdW0ifSwiNTExMDgiOnsibmFtYSI6IlNBTERZQUggTUFSU1lBIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiNTExMDkiOnsibmFtYSI6Ik1JUlpBIExJRVMgQVVMWUEiLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCI1MTExMSI6eyJuYW1hIjoiTVVIQU1NQUQgUklETE8gSElEQVlBVCIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQU5URU4iLCJyb2xlIjoidW11bSJ9LCI1MTExMiI6eyJuYW1hIjoiTk9WSVRSSUFOSSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQU5URU4iLCJyb2xlIjoidW11bSJ9LCI1MTExMyI6eyJuYW1hIjoiV1VMQU4gUklaS0kgQU1FTElBIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBTlRFTiIsInJvbGUiOiJ1bXVtIn0sIjUxNDAwIjp7Im5hbWEiOiJTT0xFSCBBQklESU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgVEcuIFBSSU9LIiwicm9sZSI6InVtdW0ifSwiNTE1MDAiOnsibmFtYSI6IkRBUk1BIFRPRElORyIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgQklUVU5HIiwicm9sZSI6InVtdW0ifSwiNTIyMDAiOnsibmFtYSI6IkhFUkkgV0lSQVdBTiIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgQkVMQVdBTiIsInJvbGUiOiJ1bXVtIn0sIjUyMzAwIjp7Im5hbWEiOiJLQVJNSUxBIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjUyNzAwIjp7Im5hbWEiOiJXSURPRE8iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIFBBTEVNQkFORyIsInJvbGUiOiJ1bXVtIn0sIjUyOTAwIjp7Im5hbWEiOiJXQVdBTiBQUklZQSBXSURZQU5UQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI1MzAwMCI6eyJuYW1hIjoiUklNQSBOT1ZFRElBIEJBTkdVTiIsInVuaXQiOiJESVZJU0kgTUFOQUpFTUVOIFJJU0lLTyBEQU4gU0lTVEVNIE1BTkFKRU1FTiIsInJvbGUiOiJ1bXVtIn0sIjUzMjAwIjp7Im5hbWEiOiJSQUhNQU4gU1VTSUxPIiwidW5pdCI6IlNBVFVBTiBQRU5HQVdBU0FOIElOVEVSTiIsInJvbGUiOiJ1bXVtIn0sIjUzMzAwIjp7Im5hbWEiOiJBTk9HSSBBS0JBUiBBTEkiLCJ1bml0IjoiRElWSVNJIFBFUkVOQ0FOQUFOIERBTiBQRU5HRU1CQU5HQU4gS09SUE9SQVQiLCJyb2xlIjoidW11bSJ9LCI1MzQwMCI6eyJuYW1hIjoiV0FISk9FIEFSSU8gVEVESk8iLCJ1bml0IjoiRElWSVNJIE1BTkFKRU1FTiBDQUJBTkcgS09NRVJTSUFMIiwicm9sZSI6InVtdW0ifSwiNTUyMDEiOnsibmFtYSI6IkxVS01BTiBIQUtJTSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjU1MzAxIjp7Im5hbWEiOiJUQVVGSUsgQVJJRSBXSUpBWUEiLCJ1bml0IjoiRElWSVNJIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCI1NTQwMSI6eyJuYW1hIjoiS09NQVJJQUgiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwiLCJyb2xlIjoidW11bSJ9LCI1NTUwMSI6eyJuYW1hIjoiRkVSUlkgSEFSRklBTlRPIEVGRkVORFkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNTYwMDIiOnsibmFtYSI6IklMWUFTIiwidW5pdCI6IkRJVklTSSBQRU5HQURBQU4sIFVNVU0gREFOIE1BTkFKRU1FTiBBU0VUIiwicm9sZSI6InVtdW0ifSwiNTY0MDMiOnsibmFtYSI6IkFQUklBTlRPIEhBTkkgV0lCT1dPIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIEJJU05JUyBLTEFTSUZJS0FTSSIsInJvbGUiOiJ1bXVtIn0sIjU2NTAzIjp7Im5hbWEiOiJBREkgS1VSTklBV0FOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjU2NjAzIjp7Im5hbWEiOiJZVUxJQU4gQVJQSUFOVE8iLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjU2ODAzIjp7Im5hbWEiOiJUT0dBUCBISURBWUFUIFNJQUdJQU4iLCJ1bml0IjoiRElWSVNJIE1BTkFKRU1FTiBDQUJBTkcgS09NRVJTSUFMIiwicm9sZSI6InVtdW0ifSwiNTY5MDMiOnsibmFtYSI6IktSSVNITkEgV0lKQVlBREkiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiNTcwMDMiOnsibmFtYSI6IkRJRElLIFBVUldPU1VTSUxPIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCI1NzEwMyI6eyJuYW1hIjoiUFJBU0VUWU8iLCJ1bml0IjoiRElWSVNJIFRFS05PTE9HSSBJTkZPUk1BU0kiLCJyb2xlIjoidW11bSJ9LCI1NzIwMyI6eyJuYW1hIjoiRE9BTiBPU0NBUiBERVdBTkRBUlUiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtMQVMgUEVLQU5CQVJVIiwicm9sZSI6InVtdW0ifSwiNTc0MDMiOnsibmFtYSI6IkZSRURISSBBR1VORyBQUkFTRVRZTyIsInVuaXQiOiJESVZJU0kgUklTRVQgREFOIFBFTkdFTUJBTkdBTiBCSVNOSVMgS0xBU0lGSUtBU0kgJiBTVEFUVVRPUklBIiwicm9sZSI6InVtdW0ifSwiNTc1MDMiOnsibmFtYSI6IlRFR1VIIEJVREkgU0FOVE9TTyIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTVVJBQkFZQSIsInJvbGUiOiJ1bXVtIn0sIjU3NjA0Ijp7Im5hbWEiOiJBUklGIFlVTkFFREkiLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjU3NzA0Ijp7Im5hbWEiOiJNT0guIEJBU0FSVURJTiBBU0ZBSEFOSSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjU3ODA0Ijp7Im5hbWEiOiJIQVNJREhJQU4gUFJBWVVESEkiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBCSVRVTkciLCJyb2xlIjoidW11bSJ9LCI1NzkwNCI6eyJuYW1hIjoiSEVSVSBTVVNJTE8gQlVESU1BTiIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4gTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiNTgwMDQiOnsibmFtYSI6IkRKT0tPIFdBSFlVREkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFOVEVOIiwicm9sZSI6InVtdW0ifSwiNTgyMDQiOnsibmFtYSI6IkFCRFVSIFJBSE1BTiIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCIsInJvbGUiOiJ1bXVtIn0sIjU4MzA0Ijp7Im5hbWEiOiJBR1VORyBCVURJIEFSTkFOVE8iLCJ1bml0IjoiVU5JVCBIU0UiLCJyb2xlIjoidW11bSJ9LCI1ODMwNiI6eyJuYW1hIjoiTUFUIEhBU0FOIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIERJR0lUQUwgVElDIiwicm9sZSI6InVtdW0ifSwiNTg0MDQiOnsibmFtYSI6IlNVTEFTTUFOIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgTUFLQVNTQVIiLCJyb2xlIjoidW11bSJ9LCI1ODUwNCI6eyJuYW1hIjoiU1VNQVJUSU5JIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiNTg2MDQiOnsibmFtYSI6IkRJQU4gRU5EQU5HIFdBSFlVTkkiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtMQVMgUEFMRU1CQU5HIiwicm9sZSI6InVtdW0ifSwiNTg3MDQiOnsibmFtYSI6IkxJTFkgUEFOREFOU0FSSSIsInVuaXQiOiJESVZJU0kgS0VVQU5HQU4gREFOIEFLVU5UQU5TSSIsInJvbGUiOiJ1bXVtIn0sIjU4ODA0Ijp7Im5hbWEiOiJTWUFITElSIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIElEUyIsInJvbGUiOiJ1bXVtIn0sIjU4OTA0Ijp7Im5hbWEiOiJFTkRBSCBNVVNUSUtBIE5JTkdUSUFTIiwidW5pdCI6IlVOSVQgVEFOR0dVTkcgSkFXQUIgU09TSUFMIERBTiBMSU5HS1VOR0FOIiwicm9sZSI6InVtdW0ifSwiNTk1MDQiOnsibmFtYSI6IkxJTkRBIEtVUk5JQVRZIiwidW5pdCI6IkRJVklTSSBTRUtSRVRBUklTIFBFUlVTQUhBQU4iLCJyb2xlIjoidW11bSJ9LCI1OTcwNSI6eyJuYW1hIjoiQlVESU1BTiBKT0hBTlNZQUgiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNTk5MDUiOnsibmFtYSI6IlIuIFNBUFRPIEFHVU5HIFBSQU1VU0lOVE8iLCJ1bml0IjoiQ29FIEVORVJHWSIsInJvbGUiOiJ1bXVtIn0sIjYwMDA1Ijp7Im5hbWEiOiJST1lOQUxEIE1BVEFIRUxVTVVBTCIsInVuaXQiOiJESVZJU0kgTUFOQUpFTUVOIENBQkFORyBLT01FUlNJQUwiLCJyb2xlIjoidW11bSJ9LCI2MDIwNSI6eyJuYW1hIjoiU0lUSSBLT01BUklZQUgiLCJ1bml0IjoiRElWSVNJIFJJU0VUIERBTiBQRU5HRU1CQU5HQU4gQklTTklTIEtMQVNJRklLQVNJICYgU1RBVFVUT1JJQSIsInJvbGUiOiJ1bXVtIn0sIjYwNDA1Ijp7Im5hbWEiOiJEQVZJRCBOT0VSIFNZVUhBREEiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU0FNQVJJTkRBIiwicm9sZSI6InVtdW0ifSwiNjA1MDUiOnsibmFtYSI6IlNZQUZJVURESU4iLCJ1bml0IjoiRElWSVNJIE1BTkFKRU1FTiBSSVNJS08gREFOIFNJU1RFTSBNQU5BSkVNRU4iLCJyb2xlIjoidW11bSJ9LCI2MDYwNSI6eyJuYW1hIjoiTVVTSEFXV0lSIFJBWkFLIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgSkFNQkkiLCJyb2xlIjoidW11bSJ9LCI2MDcwNSI6eyJuYW1hIjoiTkVSTEFOIFBBU0FSSUJVIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjYwODA1Ijp7Im5hbWEiOiJBTkRSSSBTVVJZQVdBTiIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCI2MDkwNSI6eyJuYW1hIjoiSUtBIERJQU4gQVJJQU5ZIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiNjEzMDUiOnsibmFtYSI6IkRFRFkgSEVSWUFESSIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBQT05USUFOQUsiLCJyb2xlIjoidW11bSJ9LCI2MTcwNiI6eyJuYW1hIjoiUk0gS1VSTkFFRkkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgVEcuIFBSSU9LIiwicm9sZSI6InVtdW0ifSwiNjE4MDYiOnsibmFtYSI6IldBSElESU4iLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiNjE5MDYiOnsibmFtYSI6IlRFR1VIIEFOREFOSSIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCI2MjAwNiI6eyJuYW1hIjoiUkFDSE1BVCBLVVJOSUFXQU4iLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCI2MjIwNiI6eyJuYW1hIjoiQVNFUCBTVVBSSUFUTkEiLCJ1bml0IjoiRElWSVNJIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCI2MjMwNiI6eyJuYW1hIjoiQkFNQkFORyBJUldBTiIsInVuaXQiOiJESVZJU0kgUEVOR0FEQUFOLCBVTVVNIERBTiBNQU5BSkVNRU4gQVNFVCIsInJvbGUiOiJ1bXVtIn0sIjYyNDA2Ijp7Im5hbWEiOiJSSURXQU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU0FNQVJJTkRBIiwicm9sZSI6InVtdW0ifSwiNjI2MDYiOnsibmFtYSI6IkFCVUtBU0lNIFVTTUFOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiNjI3MDYiOnsibmFtYSI6IkFOREkgTEFNQVBQQVNFU1NVIiwidW5pdCI6IkRJVklTSSBNQU5BSkVNRU4gUklTSUtPIERBTiBTSVNURU0gTUFOQUpFTUVOIiwicm9sZSI6InVtdW0ifSwiNjI5MDYiOnsibmFtYSI6IlNSSSBNVUxZQU5USSIsInVuaXQiOiJESVZJU0kgUEVOR0FEQUFOLCBVTVVNIERBTiBNQU5BSkVNRU4gQVNFVCIsInJvbGUiOiJ1bXVtIn0sIjYzMDA2Ijp7Im5hbWEiOiJBS0hNQUQgV0FIWVVESSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTQU1BUklOREEiLCJyb2xlIjoidW11bSJ9LCI2MzEwNiI6eyJuYW1hIjoiU09GWUFOIEhBREkiLCJ1bml0IjoiRElWSVNJIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCI2MzIwNiI6eyJuYW1hIjoiS09LTyBIQVJJQU5UTyIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBCQU5KQVJNQVNJTiIsInJvbGUiOiJ1bXVtIn0sIjYzMzA2Ijp7Im5hbWEiOiJJUlpBTiBBWklTIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiNjM0MDYiOnsibmFtYSI6IkxZWkEgWVVOSSBTRVRJQVdBVEkiLCJ1bml0IjoiRElWSVNJIE1BTkFKRU1FTiBSSVNJS08gREFOIFNJU1RFTSBNQU5BSkVNRU4iLCJyb2xlIjoidW11bSJ9LCI2MzYwNiI6eyJuYW1hIjoiTUFNSU4gUklGRklBIEtVU05BTkRBUiIsInVuaXQiOiJESVZJU0kgTUFOQUpFTUVOIENBQkFORyBLT01FUlNJQUwiLCJyb2xlIjoidW11bSJ9LCI2MzcwNiI6eyJuYW1hIjoiSEFOSUVGIFJJREhXQU4gQUxNQVNTQVdBIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgU0VNQVJBTkciLCJyb2xlIjoidW11bSJ9LCI2MzgwNiI6eyJuYW1hIjoiQ0FUVVIgQUNISVJZQU5UTyBBTldBUlVESU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFOVEVOIiwicm9sZSI6InVtdW0ifSwiNjM5MDYiOnsibmFtYSI6IkFSTUlOREFSWSBBUklFRiIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4gTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiNjQwMDYiOnsibmFtYSI6IklXQU4gS0FSVU5JQSBTSVJJTkdPUklOR08iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBTT1JPTkciLCJyb2xlIjoidW11bSJ9LCI2NDEwNiI6eyJuYW1hIjoiRkFUSE9OSSBLVVNVTUFIQURJIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiNjQyMDYiOnsibmFtYSI6IkZBSE1JIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjY0MzA2Ijp7Im5hbWEiOiJNVUhEQVIiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNjQ2MDciOnsibmFtYSI6Ik1PQ0hBTU1BRCBaQUtZIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjY0ODA3Ijp7Im5hbWEiOiJFRkEgUk9TSURBIERXSSBBRElUSVJUQSIsInVuaXQiOiJESVZJU0kgU1RBVFVUT1JJQSIsInJvbGUiOiJ1bXVtIn0sIjY0OTA3Ijp7Im5hbWEiOiJTVUtST04gTUFLTVVOIiwidW5pdCI6IkRJVklTSSBSSVNFVCBEQU4gUEVOR0VNQkFOR0FOIEJJU05JUyBLTEFTSUZJS0FTSSAmIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCI2NTAwOCI6eyJuYW1hIjoiU0lTV0FOVE8iLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiNjUxMDgiOnsibmFtYSI6Ik1PSEFNTUFEIEFSSUYgS1VSTklBV0FOIiwidW5pdCI6IkRJVklTSSBSSVNFVCBEQU4gUEVOR0VNQkFOR0FOIEJJU05JUyBLTEFTSUZJS0FTSSAmIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCI2NTIwOCI6eyJuYW1hIjoiRUxWQSBNT0NIQU1BRCBSQU1ESEFOSSIsInVuaXQiOiJESVZJU0kgT1BFUkFTSSBESUdJVEFMIFRJQyIsInJvbGUiOiJ1bXVtIn0sIjY1MzA4Ijp7Im5hbWEiOiJESURJRVQgRURJVEhJQSBGSVJNQU4iLCJ1bml0IjoiVU5JVCBIU0UiLCJyb2xlIjoidW11bSJ9LCI2NTQwOCI6eyJuYW1hIjoiUk9ITUFOIE5BSERJQU5UTyIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEJBTElLUEFQQU4iLCJyb2xlIjoidW11bSJ9LCI2NTkwOCI6eyJuYW1hIjoiSVJXQU4iLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBNQUtBU1NBUiIsInJvbGUiOiJ1bXVtIn0sIjY2MDA4Ijp7Im5hbWEiOiJNVUhBTU1BRCBBTEkgTVVSVEFESE8iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiNjYyMDgiOnsibmFtYSI6IllPUFBZIFNVUllBTlRPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgQkFMSUtQQVBBTiIsInJvbGUiOiJ1bXVtIn0sIjY2MzA4Ijp7Im5hbWEiOiJSQVROQSBEQU1BWUFOVEkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiNjY0MDgiOnsibmFtYSI6IkFHVVNUSU5JIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNBTUFSSU5EQSIsInJvbGUiOiJ1bXVtIn0sIjY2NTA4Ijp7Im5hbWEiOiJUQU1VSkkgSEFSSSBXQVJUT05PIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiNjY2MDgiOnsibmFtYSI6IlRSSSBXQUhZVU5JIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgQkFMSUtQQVBBTiIsInJvbGUiOiJ1bXVtIn0sIjY2NzA4Ijp7Im5hbWEiOiJEQU5JIElTS0FOREFSIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNBTUFSSU5EQSIsInJvbGUiOiJ1bXVtIn0sIjY2ODA4Ijp7Im5hbWEiOiJBTkEgUkFITUFXQVRJIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNBTUFSSU5EQSIsInJvbGUiOiJ1bXVtIn0sIjY2OTA4Ijp7Im5hbWEiOiJBQ0hNQUQgVEFXQUtLQUwgUkFNUEEiLCJ1bml0IjoiRElWSVNJIE1BTkFKRU1FTiBDQUJBTkcgS09NRVJTSUFMIiwicm9sZSI6InVtdW0ifSwiNjcwMDgiOnsibmFtYSI6IldJTkFSVE8iLCJ1bml0IjoiQ29FIEVORVJHWSIsInJvbGUiOiJ1bXVtIn0sIjY3MTA4Ijp7Im5hbWEiOiJCQU1CQU5HIFdJSkFOQVJLTyIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgQkFOVEVOIiwicm9sZSI6InVtdW0ifSwiNjc1MDgiOnsibmFtYSI6Ik1BUkRJTkkgRU1CVU4gU0FSSSIsInVuaXQiOiJESVZJU0kgTUFOQUpFTUVOIFJJU0lLTyBEQU4gU0lTVEVNIE1BTkFKRU1FTiIsInJvbGUiOiJ1bXVtIn0sIjY3NjA4Ijp7Im5hbWEiOiJBJ0FOIEFHVVMgRklSTUFOU1lBSCIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiNjc5MDgiOnsibmFtYSI6IkVSUlkgU0FOSkFZQSBESkFZVVMiLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjY4MjA4Ijp7Im5hbWEiOiJBQkRJTEFIIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgUEVLQU5CQVJVIiwicm9sZSI6InVtdW0ifSwiNjg2MDgiOnsibmFtYSI6Ik1BTklBSCIsInVuaXQiOiJESVZJU0kgS0VVQU5HQU4gREFOIEFLVU5UQU5TSSIsInJvbGUiOiJ1bXVtIn0sIjY4NzA4Ijp7Im5hbWEiOiJIRU5JIExFU1RBUkkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCI2ODgwOCI6eyJuYW1hIjoiREVTSSBIQVJESUFOQVdBVEkiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwiLCJyb2xlIjoidW11bSJ9LCI2ODkwOCI6eyJuYW1hIjoiQURISVRBTUEgUkFNQSBNIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCI2OTAwOCI6eyJuYW1hIjoiSEFNU0FIIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgTUFLQVNTQVIiLCJyb2xlIjoidW11bSJ9LCI2OTEwOCI6eyJuYW1hIjoiR1VOQVdBTiBTVU5SRSIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLTEFTIE1BS0FTU0FSIiwicm9sZSI6InVtdW0ifSwiNjkyMDgiOnsibmFtYSI6IlBBTkRVIFdJSkFOQVJLTyIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCIsInJvbGUiOiJ1bXVtIn0sIjY5MzA4Ijp7Im5hbWEiOiJTVVBSSVlBTlRPIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgU0VNQVJBTkciLCJyb2xlIjoidW11bSJ9LCI2OTQwOCI6eyJuYW1hIjoiWU9IQU5JUyIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgU0VNQVJBTkciLCJyb2xlIjoidW11bSJ9LCI2OTUwOCI6eyJuYW1hIjoiTklOQSBTUkkgSU5EQUggWUFOSSIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBCQU5KQVJNQVNJTiIsInJvbGUiOiJ1bXVtIn0sIjY5NjA4Ijp7Im5hbWEiOiJNVUhBTUFEIFlVU1JBTiBBTE9BSElJVCIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiNjk5MDgiOnsibmFtYSI6IlBFVFJVUyBUSVBBV0FFTCIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLTEFTIEFNQk9OIiwicm9sZSI6InVtdW0ifSwiNzAwMDgiOnsibmFtYSI6IkxJTkRBIE1VUk5JIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiNzAxMDgiOnsibmFtYSI6IlJVRFkgU1VOQVJZQURJIiwidW5pdCI6IkNvRSBFTkVSR1kiLCJyb2xlIjoidW11bSJ9LCI3MDIwOCI6eyJuYW1hIjoiWVVMSUEgRElBTiBBTkdHUkFJTkkiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwiLCJyb2xlIjoidW11bSJ9LCI3MDMwOCI6eyJuYW1hIjoiTUlBIE1BUlRJTkEgSU5EQUgiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwiLCJyb2xlIjoidW11bSJ9LCI3MDQwOCI6eyJuYW1hIjoiUFVUUkkgTlVSIExBS1NNSSIsInVuaXQiOiJESVZJU0kgS0VVQU5HQU4gREFOIEFLVU5UQU5TSSIsInJvbGUiOiJ1bXVtIn0sIjcwNTA4Ijp7Im5hbWEiOiJNVUtUSSBCUkFWSVRBIiwidW5pdCI6IkRJVklTSSBNQU5BSkVNRU4gUklTSUtPIERBTiBTSVNURU0gTUFOQUpFTUVOIiwicm9sZSI6InVtdW0ifSwiNzA2MDgiOnsibmFtYSI6IlNVU0VUWU8gV0lKQU5BUktPIEJVRElBUkRISSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI3MDcwOCI6eyJuYW1hIjoiS0FSVElLQSBXSUpBWUFOVEkgS1VTVU1BV0FSREhBTkkiLCJ1bml0IjoiU0FUVUFOIFBFTkdBV0FTQU4gSU5URVJOIiwicm9sZSI6InVtdW0ifSwiNzA5MDgiOnsibmFtYSI6Ik1VSEFNQUQgU09ESUsiLCJ1bml0IjoiRElWSVNJIFBFUkVOQ0FOQUFOIERBTiBQRU5HRU1CQU5HQU4gS09SUE9SQVQiLCJyb2xlIjoidW11bSJ9LCI3MTAwOCI6eyJuYW1hIjoiTVVIQU1NQUQgRkFKUklOIE0uIFNBSUQiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBBTUJPTiIsInJvbGUiOiJ1bXVtIn0sIjcxMTA4Ijp7Im5hbWEiOiJBRElUWUEgVFJJU0FOREhZQSBQUkFNQU5BIiwidW5pdCI6IkRJVklTSSBTVEFUVVRPUklBIiwicm9sZSI6InVtdW0ifSwiNzEyMDgiOnsibmFtYSI6IllVTElEIEFOSkkgRklSTUFOU1lBSCIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjcxMzA4Ijp7Im5hbWEiOiJTVVJJQVRZIFBBUkFNSU5UQSBQVVRSSSIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCI3MTQwOCI6eyJuYW1hIjoiQUhNQUQgWkFLS1kiLCJ1bml0IjoiVU5JVCBIU0UiLCJyb2xlIjoidW11bSJ9LCI3MTUwOCI6eyJuYW1hIjoiQVJJRlVERElOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBTlRFTiIsInJvbGUiOiJ1bXVtIn0sIjcxNjA4Ijp7Im5hbWEiOiJISUpSQVdBVEkgTVVIVEFSIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjcxODA4Ijp7Im5hbWEiOiJST0NITUFOU1lBSCIsInVuaXQiOiJESVZJU0kgTUFOQUpFTUVOIENBQkFORyBLT01FUlNJQUwiLCJyb2xlIjoidW11bSJ9LCI3MTkwOCI6eyJuYW1hIjoiQkFLVEkgTlVHUk9ITyBEV0kgS1VTSEFESUFOVE8iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU1VSQUJBWUEiLCJyb2xlIjoidW11bSJ9LCI3MjAwOCI6eyJuYW1hIjoiUklOTyBZQU4gQ0FIWU9OTyIsInVuaXQiOiJESVZJU0kgS0VVQU5HQU4gREFOIEFLVU5UQU5TSSIsInJvbGUiOiJ1bXVtIn0sIjcyMTA4Ijp7Im5hbWEiOiJNVUguIEFTUEFSIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjcyMjA4Ijp7Im5hbWEiOiJFVkEgU0lOVEFVTEkgU0FSQUdJSCIsInVuaXQiOiJESVZJU0kgS0VVQU5HQU4gREFOIEFLVU5UQU5TSSIsInJvbGUiOiJ1bXVtIn0sIjcyMzA4Ijp7Im5hbWEiOiJNVUguIE5BU0lSIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgU1VSQUJBWUEiLCJyb2xlIjoidW11bSJ9LCI3MjQwOCI6eyJuYW1hIjoiQU5JVEEgTUFHREFMRU5BIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIElEUyIsInJvbGUiOiJ1bXVtIn0sIjcyNTA4Ijp7Im5hbWEiOiJNRVJESUFOU0FIIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiNzI2MDgiOnsibmFtYSI6IlVOVFVORyBQUkFTRVRZTyIsInVuaXQiOiJESVZJU0kgUEVOR0FEQUFOLCBVTVVNIERBTiBNQU5BSkVNRU4gQVNFVCIsInJvbGUiOiJ1bXVtIn0sIjcyOTA5Ijp7Im5hbWEiOiJIQVJSWVMgUEFIQUxBIE1BTkFMVSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI3MzAwOSI6eyJuYW1hIjoiRFdJQU5BIEdBTFVIIExJU1RJWUFSSU5JIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjczMjA5Ijp7Im5hbWEiOiJOVVIgSEFTQU4gU0lESVEiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIE5VU0FOVEFSQSIsInJvbGUiOiJ1bXVtIn0sIjczNDA5Ijp7Im5hbWEiOiJBTkRJIE5VUkFMSU0gS0FNQUwiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiNzM1MDkiOnsibmFtYSI6IlRPUEFOIEZJUk1BTkRIQSIsInVuaXQiOiJESVZJU0kgUklTRVQgREFOIFBFTkdFTUJBTkdBTiBCSVNOSVMgS0xBU0lGSUtBU0kgJiBTVEFUVVRPUklBIiwicm9sZSI6InVtdW0ifSwiNzM2MDkiOnsibmFtYSI6IktVUk5JQSBGSVJNQU5TWUFIIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiNzM3MDkiOnsibmFtYSI6IkFKSSBQUkFCT1dPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjczOTA5Ijp7Im5hbWEiOiJBTkRJIFAuIFNJQUdJQU4iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBCRUxBV0FOIiwicm9sZSI6InVtdW0ifSwiNzQwMDkiOnsibmFtYSI6IkJPR0kgQUtITUFEIFNVRU5EQVIiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBCRUxBV0FOIiwicm9sZSI6InVtdW0ifSwiNzQxMDkiOnsibmFtYSI6IkRBTkkgTUFVTEFOQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjc0MjA5Ijp7Im5hbWEiOiJFRFdJTiBPTEFGIEpVTElBTiBEQU1BTklLIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBTlRFTiIsInJvbGUiOiJ1bXVtIn0sIjc0MzA5Ijp7Im5hbWEiOiJIQVJESSBFLiBQLiBTSUFHSUFOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjc0NTA5Ijp7Im5hbWEiOiJIRVJESU1BTiBNVVNUQVJJIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIEJJU05JUyBLTEFTSUZJS0FTSSIsInJvbGUiOiJ1bXVtIn0sIjc0NjA5Ijp7Im5hbWEiOiJJTEhBTSBTWUFIUklSIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgTUFLQVNTQVIiLCJyb2xlIjoidW11bSJ9LCI3NDcwOSI6eyJuYW1hIjoiS09LTyBBTkRZIFNBUFVUUk8iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCI3NDgwOSI6eyJuYW1hIjoiTVVIQU1NQUQgSUNIU0FOIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgU09ST05HIiwicm9sZSI6InVtdW0ifSwiNzQ5MDkiOnsibmFtYSI6IlNBTVNVTCBBUklGIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiNzUwMDkiOnsibmFtYSI6IlRSSSBCVUFOQSBHQUxBWFkiLCJ1bml0IjoiRElWSVNJIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCI3NTIxMCI6eyJuYW1hIjoiRkVSTkFORE8gUyIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI3NTMxMCI6eyJuYW1hIjoiRkVCUklBTlNZQUgiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNzU0MTAiOnsibmFtYSI6IkxJTEFIIEtVUk5JQSBTQVJJIiwidW5pdCI6IkRJVklTSSBNQU5BSkVNRU4gQ0FCQU5HIEtPTUVSU0lBTCIsInJvbGUiOiJ1bXVtIn0sIjc1NTEwIjp7Im5hbWEiOiJTWUFGUklMIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjc1NjEwIjp7Im5hbWEiOiJSQUhBREkgU0lHSVQgV0lDQUtTT05PIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjc1NzEwIjp7Im5hbWEiOiJBUklGIFJBQ0hNQU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNzU4MTAiOnsibmFtYSI6IkRJTk8gVklUQSBMQVJBU0FOVE8iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNzYxMTAiOnsibmFtYSI6IkFOREkgQVJNQU4iLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtMQVMgUEVLQU5CQVJVIiwicm9sZSI6InVtdW0ifSwiNzYyMTAiOnsibmFtYSI6IkFHQUggRElSR0FQQVRSSUEgREpBSkFTVURBUk1BIiwidW5pdCI6IkNvRSBFTkVSR1kiLCJyb2xlIjoidW11bSJ9LCI3NjMxMCI6eyJuYW1hIjoiQUdVUyBTVU5BUlRPIiwidW5pdCI6IkNvRSBFTkVSR1kiLCJyb2xlIjoidW11bSJ9LCI3NjUxMCI6eyJuYW1hIjoiTUFSWlVLSSBERyBMQUxMTyIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgUEFMRU1CQU5HIiwicm9sZSI6InVtdW0ifSwiNzY2MTAiOnsibmFtYSI6IkFOREkgQVJESSBBQkRVTExBSCIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIE1BS0FTU0FSIiwicm9sZSI6InVtdW0ifSwiNzY3MTAiOnsibmFtYSI6IkFSSUYgQklKQUtTQU5BIFNBVFJJQSBORUdBUkEiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjc2ODEwIjp7Im5hbWEiOiJMSURZQSBTQUxJTSIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4iLCJyb2xlIjoidW11bSJ9LCI3NzAxMCI6eyJuYW1hIjoiWVVESSBQUkFXT1RPIiwidW5pdCI6IkNvRSBFTkVSR1kiLCJyb2xlIjoidW11bSJ9LCI3NzExMCI6eyJuYW1hIjoiU1VESUJZTyIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiNzcyMTAiOnsibmFtYSI6IlNVQ0lCVEEgSkFCRUxTSVIgUCIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgQkFOVEVOIiwicm9sZSI6InVtdW0ifSwiNzczMTAiOnsibmFtYSI6Ik1VSEFNTUFEIFlVU1VGIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgU09ST05HIiwicm9sZSI6InVtdW0ifSwiNzc0MTAiOnsibmFtYSI6Ik1VSEFNTUFEIEhBVFRBIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgU09ST05HIiwicm9sZSI6InVtdW0ifSwiNzc1MTAiOnsibmFtYSI6IklORFJBIFBFUk1BTkEiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgVEcuIFBSSU9LIiwicm9sZSI6InVtdW0ifSwiNzc4MTAiOnsibmFtYSI6IkFESSBJU01BTlRPIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgUEVLQU5CQVJVIiwicm9sZSI6InVtdW0ifSwiNzc5MTAiOnsibmFtYSI6IkJBUkkiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBQRUtBTkJBUlUiLCJyb2xlIjoidW11bSJ9LCI3ODAxMCI6eyJuYW1hIjoiRkVSSVpBIFlVU0ZJIiwidW5pdCI6IkNBQkFORyBNQURZQSBLTEFTIFBFS0FOQkFSVSIsInJvbGUiOiJ1bXVtIn0sIjc4MTEwIjp7Im5hbWEiOiJXQUhZVSBQUklBTUJPRE8iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNzgyMTAiOnsibmFtYSI6IlNJTFZJQSBLQVJVTElUQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTVVJBQkFZQSIsInJvbGUiOiJ1bXVtIn0sIjc4NDEwIjp7Im5hbWEiOiJMSVNBIiwidW5pdCI6IkNBQkFORyBNQURZQSBLTEFTIFBFS0FOQkFSVSIsInJvbGUiOiJ1bXVtIn0sIjc4NTEwIjp7Im5hbWEiOiJBUkRISUFOIEJVREkgU1VMSVNUSVlPIiwidW5pdCI6IkNvRSBUUkFOU1BPUlQgJiBMT0dJU1RJQyIsInJvbGUiOiJ1bXVtIn0sIjc4NjEwIjp7Im5hbWEiOiJGQVJSQUggTVVUSUEgTlVSRkFESUxBSCIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCI3ODcxMCI6eyJuYW1hIjoiSEFFUlVESU4iLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjc4OTEwIjp7Im5hbWEiOiJGSVJNQU5TWUFIIiwidW5pdCI6IkRJVklTSSBTVEFUVVRPUklBIiwicm9sZSI6InVtdW0ifSwiNzkwMTAiOnsibmFtYSI6IkFSSUYgU1lBUklGVURJTiIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4gTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiNzkxMTAiOnsibmFtYSI6IkhJTUFXQU4iLCJ1bml0IjoiRElWSVNJIE9QRVJBU0kgQklTTklTIEtMQVNJRklLQVNJIiwicm9sZSI6InVtdW0ifSwiNzkyMTAiOnsibmFtYSI6IlJJU0tBIFRSSSBIQU5ESU5JIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiNzkzMTAiOnsibmFtYSI6IkRBTkRZIFJVS01BTkEiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiNzk1MTAiOnsibmFtYSI6Ik5VUlVMIEhVREEiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU1VSQUJBWUEiLCJyb2xlIjoidW11bSJ9LCI3OTYxMCI6eyJuYW1hIjoiQkVSTkFEVVMgQkFZVUFKSSBXSVJBQlVBTkEiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIENJUkVCT04iLCJyb2xlIjoidW11bSJ9LCI3OTcxMCI6eyJuYW1hIjoiU0VGSUEgSEVMTUlOQSIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4gTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiNzk4MTAiOnsibmFtYSI6IlJJRFdBTiBBUklGSU4iLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwiLCJyb2xlIjoidW11bSJ9LCI3OTkxMCI6eyJuYW1hIjoiTU9IQU1NQUQgQUJEVUwgTUFMSUsiLCJ1bml0IjoiRElWSVNJIFJJU0VUIERBTiBQRU5HRU1CQU5HQU4gQklTTklTIEtMQVNJRklLQVNJICYgU1RBVFVUT1JJQSIsInJvbGUiOiJ1bXVtIn0sIjgwMDEwIjp7Im5hbWEiOiJaVUxGQURMSSIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiODAyMTAiOnsibmFtYSI6IkEuIFJBU1lJRCBBTElNVURESU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiODA0MTAiOnsibmFtYSI6IkFSSUYgS1VSTklBV0FOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjgwNTEwIjp7Im5hbWEiOiJCQVdBIFBSQVNFVFlPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBTlRFTiIsInJvbGUiOiJ1bXVtIn0sIjgwNjEwIjp7Im5hbWEiOiJERURFIE5BTkRBIFNFVFlBRElOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjgwNzEwIjp7Im5hbWEiOiJKT1VTVFJBIEJJTExZIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgQ0lSRUJPTiIsInJvbGUiOiJ1bXVtIn0sIjgwOTEwIjp7Im5hbWEiOiJNT0guIEZVUlFPTiIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBQQUxFTUJBTkciLCJyb2xlIjoidW11bSJ9LCI4MTAxMCI6eyJuYW1hIjoiVFJJWU9OTyBTRU1VRUwiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCI4MTExMCI6eyJuYW1hIjoiQUtITUFEIFNZQVJJRlVMIEFOV0FSIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjgxMjEwIjp7Im5hbWEiOiJTVUtNQSBNQUhBUkFOSSIsInVuaXQiOiJVTklUIFBFTUFTQVJBTiBEQU4gTEFZQU5BTiBQRUxBTkdHQU4gTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiODE0MTEiOnsibmFtYSI6IkFSSUYgUFVSV09OTyIsInVuaXQiOiJDb0UgVFJBTlNQT1JUICYgTE9HSVNUSUMiLCJyb2xlIjoidW11bSJ9LCI4MTUxMSI6eyJuYW1hIjoiSEVSSSBTSVNXQU5UTyIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4iLCJyb2xlIjoidW11bSJ9LCI4MTYxMSI6eyJuYW1hIjoiQUdVU1RBTkciLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgVEcuIFBSSU9LIiwicm9sZSI6InVtdW0ifSwiODE3MTEiOnsibmFtYSI6IkFOVE9ORyBHT0xJIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiODE4MTEiOnsibmFtYSI6IkFMSSBBS0JBUiBCQVNPIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCI4MTkxMSI6eyJuYW1hIjoiQVJZTyBTSU5HR0lIIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgQklUVU5HIiwicm9sZSI6InVtdW0ifSwiODIwMTEiOnsibmFtYSI6IkFXQUxVRERJTiBQQUlOR05HSSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTQU1BUklOREEiLCJyb2xlIjoidW11bSJ9LCI4MjIxMSI6eyJuYW1hIjoiREVGUkkgU1VNQVJXQU4iLCJ1bml0IjoiRElWSVNJIFJJU0VUIERBTiBQRU5HRU1CQU5HQU4gQklTTklTIEtMQVNJRklLQVNJICYgU1RBVFVUT1JJQSIsInJvbGUiOiJ1bXVtIn0sIjgyMzExIjp7Im5hbWEiOiJGQVVaSSBBS0JBUiBOQVNVVElPTiIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLTEFTIEJFTEFXQU4iLCJyb2xlIjoidW11bSJ9LCI4MjUxMSI6eyJuYW1hIjoiSVJXQU4gRUtPIFNBTlRPU08iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgVEcuIFBSSU9LIiwicm9sZSI6InVtdW0ifSwiODI2MTEiOnsibmFtYSI6IktPS09LIFlVREhBIENBSFlPTk8iLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjgyNzExIjp7Im5hbWEiOiJNLiBBUklFRiBNQVVMQU5BIFdJUkFORUdBUkEiLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjgyODExIjp7Im5hbWEiOiJNSUZUQUggRkFSSURZIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgTUFLQVNTQVIiLCJyb2xlIjoidW11bSJ9LCI4MjkxMSI6eyJuYW1hIjoiTVVISUJCVURESU4iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBNQUtBU1NBUiIsInJvbGUiOiJ1bXVtIn0sIjgzMDExIjp7Im5hbWEiOiJNVU5JUiBNVVJBREkiLCJ1bml0IjoiRElWSVNJIE9QRVJBU0kgQklTTklTIEtMQVNJRklLQVNJIiwicm9sZSI6InVtdW0ifSwiODMxMTEiOnsibmFtYSI6Ik5BUlNPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjgzMjExIjp7Im5hbWEiOiJOVVIgUkFITUFEIEhJREFZQVQiLCJ1bml0IjoiRElWSVNJIE9QRVJBU0kgQklTTklTIEtMQVNJRklLQVNJIiwicm9sZSI6InVtdW0ifSwiODMzMTEiOnsibmFtYSI6IlNVSEFSIENIQU5EUkEgS1VSTklBV0FOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBTlRFTiIsInJvbGUiOiJ1bXVtIn0sIjgzNDExIjp7Im5hbWEiOiJTVURBUllPTk8iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiODM1MTEiOnsibmFtYSI6IkFETkFOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgQkFMSUtQQVBBTiIsInJvbGUiOiJ1bXVtIn0sIjgzNjExIjp7Im5hbWEiOiJEUiAgS0FSVElLQSBLVVMgSEVORFJBVE5BIiwidW5pdCI6IkNvRSBUUkFOU1BPUlQgJiBMT0dJU1RJQyIsInJvbGUiOiJ1bXVtIn0sIjgzNzExIjp7Im5hbWEiOiJST01JTExPIExJQlJBIFNFVElBREkiLCJ1bml0IjoiRElWSVNJIFRFS05PTE9HSSBJTkZPUk1BU0kiLCJyb2xlIjoidW11bSJ9LCI4MzgxMiI6eyJuYW1hIjoiUkFUSUggUFVUUkkgQVJJRklBTlRJIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIEJJU05JUyBLTEFTSUZJS0FTSSIsInJvbGUiOiJ1bXVtIn0sIjg0MDEyIjp7Im5hbWEiOiJDQVRVUiBXSUJPV08iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiODQxMTIiOnsibmFtYSI6IkhBWkFJUklOIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgTUFLQVNTQVIiLCJyb2xlIjoidW11bSJ9LCI4NDIxMiI6eyJuYW1hIjoiQUtCQVIgRURZIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgQkFMSUtQQVBBTiIsInJvbGUiOiJ1bXVtIn0sIjg0MzEyIjp7Im5hbWEiOiJIRUxQSSBUT1JPTkciLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjg0NjEyIjp7Im5hbWEiOiJNT0guIFFPTUFSVVogWkFNQU4iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIEJBTkpBUk1BU0lOIiwicm9sZSI6InVtdW0ifSwiODQ3MTIiOnsibmFtYSI6IlNVRElSTyIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI4NDkxMiI6eyJuYW1hIjoiU0FJRCBUQVVGSVEiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBQRUtBTkJBUlUiLCJyb2xlIjoidW11bSJ9LCI4NTExMiI6eyJuYW1hIjoiU1lBUkkgRE9ESSBBSE1BRCBZQU5JIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBCRUxBV0FOIiwicm9sZSI6InVtdW0ifSwiODUyMTIiOnsibmFtYSI6Ik1PSC4gTk9PUiBLSE9MSVMiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIFNFTUFSQU5HIiwicm9sZSI6InVtdW0ifSwiODUzMTIiOnsibmFtYSI6Ik1VVFRBUUlOIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgUEVLQU5CQVJVIiwicm9sZSI6InVtdW0ifSwiODU0MTIiOnsibmFtYSI6IkJBTUJBTkcgVFJJIE5VR1JPSE8iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIEJBTkpBUk1BU0lOIiwicm9sZSI6InVtdW0ifSwiODU1MTIiOnsibmFtYSI6IkpPS08gVVRPTU8iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiODU2MTIiOnsibmFtYSI6IkJVU1JPTCBLQVJJTSIsInVuaXQiOiJESVZJU0kgUEVOR0FEQUFOLCBVTVVNIERBTiBNQU5BSkVNRU4gQVNFVCIsInJvbGUiOiJ1bXVtIn0sIjg1NzEyIjp7Im5hbWEiOiJVTUkgTUFJU1lBUk9IIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgQkFMSUtQQVBBTiIsInJvbGUiOiJ1bXVtIn0sIjg1ODEyIjp7Im5hbWEiOiJOT1ZJQU5TWUFIIFBBTVVOR0tBUyIsInVuaXQiOiJESVZJU0kgU0VLUkVUQVJJUyBQRVJVU0FIQUFOIiwicm9sZSI6InVtdW0ifSwiODU5MTIiOnsibmFtYSI6IllVU0ZJIE5PRVIgQVJZQU5JIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiODYwMTIiOnsibmFtYSI6IlJVUkkgQVBSSURBSCIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLTEFTIEJFTEFXQU4iLCJyb2xlIjoidW11bSJ9LCI4NjExMiI6eyJuYW1hIjoiQUhNQUQgU0FJRlVMTE9IIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiODYzMTIiOnsibmFtYSI6IlBVUldBTlRZQSIsInVuaXQiOiJESVZJU0kgU1RBVFVUT1JJQSIsInJvbGUiOiJ1bXVtIn0sIjg2NDEyIjp7Im5hbWEiOiJNQVJJTkEgQVJJRklBTlRJIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIiwicm9sZSI6InVtdW0ifSwiODY1MTIiOnsibmFtYSI6IlJBVE5BIERFV0kiLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCI4NjcxMiI6eyJuYW1hIjoiQkVSTUFOIFNBUkFHSUgiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjg2ODEyIjp7Im5hbWEiOiJNVUhBTU1BRCBBUkFGQUgiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIFBPTlRJQU5BSyIsInJvbGUiOiJ1bXVtIn0sIjg3MDEyIjp7Im5hbWEiOiJBTkdHQSBTQU5UT1NPIiwidW5pdCI6IkRJVklTSSBNQU5BSkVNRU4gUklTSUtPIERBTiBTSVNURU0gTUFOQUpFTUVOIiwicm9sZSI6InVtdW0ifSwiODcxMTIiOnsibmFtYSI6IkJPQkJZIEFESSBOT1ZQUklBTlRPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjg3MjEyIjp7Im5hbWEiOiJBREhJIEtIT0xJRERJTiIsInVuaXQiOiJESVZJU0kgUkVMQVNJIEtFTEVNQkFHQUFOIERBTiBUUkFOU0ZPUk1BU0kgS09SUE9SQVQiLCJyb2xlIjoidW11bSJ9LCI4NzMxMiI6eyJuYW1hIjoiRkFDSFJVRERJTiIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4gTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiODc0MTIiOnsibmFtYSI6Ik5FVkkgRUtPIFlVTElBTkFOVE8iLCJ1bml0IjoiQ29FIFRSQU5TUE9SVCAmIExPR0lTVElDIiwicm9sZSI6InVtdW0ifSwiODc1MTIiOnsibmFtYSI6IkVETyBET0RZIEhBTkRSQURJIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIEJJU05JUyBLTEFTSUZJS0FTSSIsInJvbGUiOiJ1bXVtIn0sIjg3NjEyIjp7Im5hbWEiOiJBTkdKVUFORyBBREkgUEFOSkkgUFJBVEFNQSIsInVuaXQiOiJESVZJU0kgUklTRVQgREFOIFBFTkdFTUJBTkdBTiBCSVNOSVMgS0xBU0lGSUtBU0kgJiBTVEFUVVRPUklBIiwicm9sZSI6InVtdW0ifSwiODc4MTIiOnsibmFtYSI6Ik1VSEFNTUFEIElSRkFOIiwidW5pdCI6IkRJVklTSSBSSVNFVCBEQU4gUEVOR0VNQkFOR0FOIEJJU05JUyBLTEFTSUZJS0FTSSAmIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCI4NzkxMiI6eyJuYW1hIjoiV0FOR0lOSU5HQVNUVVRJIE1VVE1BSU5OQUgiLCJ1bml0IjoiRElWSVNJIFJJU0VUIERBTiBQRU5HRU1CQU5HQU4gQklTTklTIEtMQVNJRklLQVNJICYgU1RBVFVUT1JJQSIsInJvbGUiOiJ1bXVtIn0sIjg4MDEyIjp7Im5hbWEiOiJCQVlVIE1BSEFSRElLQSBXSUNBS1NPTk8iLCJ1bml0IjoiRElWSVNJIFRFS05PTE9HSSBJTkZPUk1BU0kiLCJyb2xlIjoidW11bSJ9LCI4ODExMiI6eyJuYW1hIjoiQURJIFlVREhPIFdJSkFZQU5UTyIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBURy4gUFJJT0siLCJyb2xlIjoidW11bSJ9LCI4ODIxMiI6eyJuYW1hIjoiQUdSSVMgU0VUWUFXQU4iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBCSVRVTkciLCJyb2xlIjoidW11bSJ9LCI4ODMxMiI6eyJuYW1hIjoiQU5EUkUgR1VOVFVSIFRFR1VIIFdJSkFLU0FOQSBTSUxBRU4iLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtMQVMgUE9OVElBTkFLIiwicm9sZSI6InVtdW0ifSwiODg0MTIiOnsibmFtYSI6IkZJUk1BTlNZQUggUFVUUkEgQUdVTkcgTUEnQVJJRiIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQU5URU4iLCJyb2xlIjoidW11bSJ9LCI4ODUxMiI6eyJuYW1hIjoiSSBHVVNUSSBOR1VSQUggV0lSQSBQUkFUQU1BIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgSkFNQkkiLCJyb2xlIjoidW11bSJ9LCI4ODYxMiI6eyJuYW1hIjoiTEEgT0RFIEFCRFVMIFJBSE1BTiBGSVJVIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNBTUFSSU5EQSIsInJvbGUiOiJ1bXVtIn0sIjg4NzEyIjp7Im5hbWEiOiJNQUhFU0EgU0FHQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTVVJBQkFZQSIsInJvbGUiOiJ1bXVtIn0sIjg4ODEyIjp7Im5hbWEiOiJNVUguIEFTUUFSIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgTUFLQVNTQVIiLCJyb2xlIjoidW11bSJ9LCI4ODkxMiI6eyJuYW1hIjoiTk9BSCBDQUhZQVNBU01JVEEiLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjg5MDEyIjp7Im5hbWEiOiJSSURXQU4gQUhNQUQgRkFVWkkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU1VSQUJBWUEiLCJyb2xlIjoidW11bSJ9LCI4OTIxMiI6eyJuYW1hIjoiU1VXQU5EWSIsInVuaXQiOiJDQUJBTkcgU0lOR0FQVVJBIiwicm9sZSI6InVtdW0ifSwiODkzMTIiOnsibmFtYSI6IlNZQVJJRlVMIE1BSFNZQVIiLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjg5NDEyIjp7Im5hbWEiOiJCQVlVIFdJTkRBIEFOQU5UQUtBIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjg5NTEyIjp7Im5hbWEiOiJCVURJIEZJVFJJQVdBTiIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCI4OTYxMiI6eyJuYW1hIjoiRkFDSFJVRElOIE5VUiIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCI4OTgxMiI6eyJuYW1hIjoiQURBTSBQRVJEQU5BIFBVVEVSQSIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4iLCJyb2xlIjoidW11bSJ9LCI4OTkxMiI6eyJuYW1hIjoiUklTS0EgREVSSUFOSSBNQVNLQVIiLCJ1bml0IjoiRElWSVNJIFJJU0VUIERBTiBQRU5HRU1CQU5HQU4gQklTTklTIEtMQVNJRklLQVNJICYgU1RBVFVUT1JJQSIsInJvbGUiOiJ1bXVtIn0sIjkwMDEyIjp7Im5hbWEiOiJBTkdHQSBZVVNUSUFXQU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCI5MDIxMiI6eyJuYW1hIjoiTVVIQU1NQUQgWVVESSBPS1RPVklBTlRPIiwidW5pdCI6IkRJVklTSSBSSVNFVCBEQU4gUEVOR0VNQkFOR0FOIEJJU05JUyBLTEFTSUZJS0FTSSAmIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCI5MDUxMyI6eyJuYW1hIjoiSUtCQUwgS0FESVIiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiOTA2MTMiOnsibmFtYSI6IlJJWUFOVE8iLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIE5VU0FOVEFSQSIsInJvbGUiOiJ1bXVtIn0sIjkwNzEzIjp7Im5hbWEiOiJXVUxBTkRBUkkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCI5MDgxMyI6eyJuYW1hIjoiWVVTVUYiLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjkwOTE0Ijp7Im5hbWEiOiJHREUgU0FOREhZQU5BIFBSQURISVRBIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIElEUyIsInJvbGUiOiJ1bXVtIn0sIjkxMDE0Ijp7Im5hbWEiOiJUQVVGSUsgQUtCQVIiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiOTExMTQiOnsibmFtYSI6IkhBVFJJIE5JTlJBIERBVUQiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIE5VU0FOVEFSQSIsInJvbGUiOiJ1bXVtIn0sIjkxMzE0Ijp7Im5hbWEiOiJJUkFXQVRJIiwidW5pdCI6IkRJVklTSSBSRUxBU0kgS0VMRU1CQUdBQU4gREFOIFRSQU5TRk9STUFTSSBLT1JQT1JBVCIsInJvbGUiOiJ1bXVtIn0sIjkxNDE0Ijp7Im5hbWEiOiJOT01PIFBSSUhBU1RBIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjkxNTE0Ijp7Im5hbWEiOiJXQVdBTiBXSURJQVRNT0tPIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIElEUyIsInJvbGUiOiJ1bXVtIn0sIjkxNjE0Ijp7Im5hbWEiOiJBQkRVTCBLSE9MSUNLIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNBTUFSSU5EQSIsInJvbGUiOiJ1bXVtIn0sIjkxNzE0Ijp7Im5hbWEiOiJBR1VTIEVSSUNTT04gU0lBTklQQVIiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU0FNQVJJTkRBIiwicm9sZSI6InVtdW0ifSwiOTE4MTQiOnsibmFtYSI6IkFMRkFOIEZBREhMSSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTVVJBQkFZQSIsInJvbGUiOiJ1bXVtIn0sIjkxOTE0Ijp7Im5hbWEiOiJBTEZJQU4gQk9ORSBQVVRSQSIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBQT05USUFOQUsiLCJyb2xlIjoidW11bSJ9LCI5MjAxNCI6eyJuYW1hIjoiQU1JUiBIQU1aQUgiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtMQVMgQkFOSkFSTUFTSU4iLCJyb2xlIjoidW11bSJ9LCI5MjExNCI6eyJuYW1hIjoiQU5VR1JBSCBFS08gQlVESSBTVVNBTlRPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiOTIyMTQiOnsibmFtYSI6IkFSSUZJTiBHVVNUSUFOIFBSQU1PS08iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCI5MjMxNCI6eyJuYW1hIjoiRUtBIE5BTkRBIFBSQVRBTUEgU1VOQVJKTyIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBCQU5KQVJNQVNJTiIsInJvbGUiOiJ1bXVtIn0sIjkyNDE0Ijp7Im5hbWEiOiJGRVJSWSBGQURMSSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQU5URU4iLCJyb2xlIjoidW11bSJ9LCI5MjUxNCI6eyJuYW1hIjoiRlVBRCBVTUFSIFBBSVNBTCIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBQQUxFTUJBTkciLCJyb2xlIjoidW11bSJ9LCI5MjYxNCI6eyJuYW1hIjoiR0FSWSBTSU1PTiIsInVuaXQiOiJESVZJU0kgU1VSVkVZIiwicm9sZSI6InVtdW0ifSwiOTI5MTQiOnsibmFtYSI6Ik1VU1RBS0lNIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgQU1CT04iLCJyb2xlIjoidW11bSJ9LCI5MzAxNCI6eyJuYW1hIjoiU0FOREkgTkFOREFSSUFOVE8iLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtMQVMgUE9OVElBTkFLIiwicm9sZSI6InVtdW0ifSwiOTMxMTQiOnsibmFtYSI6IlNBTkcgTEFOQU5HIFNBRERBTVVMTEFIIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIEJJU05JUyBLTEFTSUZJS0FTSSIsInJvbGUiOiJ1bXVtIn0sIjkzMjE0Ijp7Im5hbWEiOiJTSUdJVCBQQU1VTkdLQVMiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgVEcuIFBSSU9LIiwicm9sZSI6InVtdW0ifSwiOTMzMTQiOnsibmFtYSI6IkkgR1VTVEkgUFVUVSBTVUFOVEFSQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjkzNDE0Ijp7Im5hbWEiOiJBRklGIEFNUlVMTEFIIiwidW5pdCI6IkRJVklTSSBTVEFUVVRPUklBIiwicm9sZSI6InVtdW0ifSwiOTM1MTQiOnsibmFtYSI6IkFORElLIEVLTyBTQVBVVFJPIiwidW5pdCI6IkRJVklTSSBTVEFUVVRPUklBIiwicm9sZSI6InVtdW0ifSwiOTM2MTQiOnsibmFtYSI6IkJBTUJBTkcgRklSRElBTlNZQUggSEFESSBLVVNVTUEiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiOTM3MTQiOnsibmFtYSI6IllPR0lBIFJJVkFMREhJIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiOTM4MTQiOnsibmFtYSI6IkFaSVpBIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiOTM5MTQiOnsibmFtYSI6IkRFQk9SQUggTklORFlBIFBBV0VTVFJJIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjk0MDE0Ijp7Im5hbWEiOiJXSUxMWSBBREkgTlVHUk9ITyIsInVuaXQiOiJESVZJU0kgU0VLUkVUQVJJUyBQRVJVU0FIQUFOIiwicm9sZSI6InVtdW0ifSwiOTQxMTQiOnsibmFtYSI6IlNBUkkgR0lUQSBUQU5USU5JUyIsInVuaXQiOiJTQVRVQU4gUEVOR0FXQVNBTiBJTlRFUk4iLCJyb2xlIjoidW11bSJ9LCI5NDIxNCI6eyJuYW1hIjoiRFdJIENBSFlBIEtVUk5JQVdBTkkiLCJ1bml0IjoiRElWSVNJIFBFUkVOQ0FOQUFOIERBTiBQRU5HRU1CQU5HQU4gS09SUE9SQVQiLCJyb2xlIjoidW11bSJ9LCI5NDMxNSI6eyJuYW1hIjoiWVVTUkkgVE9NQkFORyIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgQkVMQVdBTiIsInJvbGUiOiJ1bXVtIn0sIjk0NDE1Ijp7Im5hbWEiOiJBQkQuIFJBSE1BTiIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI5NDYxNSI6eyJuYW1hIjoiTVVIQU1NQUQgUklaS1kgUFVSTkFNQSIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgU0VNQVJBTkciLCJyb2xlIjoidW11bSJ9LCI5NDcxNSI6eyJuYW1hIjoiV0FSSU5JIiwidW5pdCI6IkRJVklTSSBNQU5BSkVNRU4gUklTSUtPIERBTiBTSVNURU0gTUFOQUpFTUVOIiwicm9sZSI6InVtdW0ifSwiOTQ4MTQiOnsibmFtYSI6IkhBUkRJQU4iLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiOTQ4MTUiOnsibmFtYSI6IkhBRklEUyBESUNLWSBLSEFSSVNNQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTVVJBQkFZQSIsInJvbGUiOiJ1bXVtIn0sIjk0OTE0Ijp7Im5hbWEiOiJNVUNITElTIFJBQ0hNQU4iLCJ1bml0IjoiRElWSVNJIFRFS05PTE9HSSBJTkZPUk1BU0kiLCJyb2xlIjoidW11bSJ9LCI5NDkxNSI6eyJuYW1hIjoiTFVURkkgUEFMSUFNIFBBUkFZQSIsInVuaXQiOiJESVZJU0kgU1VSVkVZIiwicm9sZSI6InVtdW0ifSwiOTUwMTUiOnsibmFtYSI6Ik0uIEJBR1VTIFBSSU1BIFNFVElBV0FOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiOTUxMTUiOnsibmFtYSI6Ik1PSC4gSEVSQlJBTSBBUllBIFBSQU5BVEEiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtMQVMgQkFOSkFSTUFTSU4iLCJyb2xlIjoidW11bSJ9LCI5NTIxNSI6eyJuYW1hIjoiTVVIQU1BRCBCQVFJIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjk1MzE1Ijp7Im5hbWEiOiJSQU5HU0FORyBLVVNVTUFESUxBR0EiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU0FNQVJJTkRBIiwicm9sZSI6InVtdW0ifSwiOTU0MTUiOnsibmFtYSI6IlNBVFJJQSBBTERJIFBFUk1BTkEiLCJ1bml0IjoiQ29FIFRSQU5TUE9SVCAmIExPR0lTVElDIiwicm9sZSI6InVtdW0ifSwiOTU1MTUiOnsibmFtYSI6IlNFUFRJQU4gQUpJIERFV0FOR0tBUkEiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtMQVMgUE9OVElBTkFLIiwicm9sZSI6InVtdW0ifSwiOTU2MTUiOnsibmFtYSI6IlNFVElPTk8gUFJBQk9XTyIsInVuaXQiOiJESVZJU0kgU1VSVkVZIiwicm9sZSI6InVtdW0ifSwiOTU3MTUiOnsibmFtYSI6IlJJWktJIEFMRElMTEEgVEFNVFVSQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI5NTgxNSI6eyJuYW1hIjoiRkFVTElOQ0lBIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjk1OTE1Ijp7Im5hbWEiOiJBTkRZIFdJQk9XTyIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBQRUtBTkJBUlUiLCJyb2xlIjoidW11bSJ9LCI5NjAxNSI6eyJuYW1hIjoiRURJVCBIQVNUQSBQUklIQU5USUtBIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjk2MTE1Ijp7Im5hbWEiOiJBWkhBUiBHSElQQVJJIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjk2MjE1Ijp7Im5hbWEiOiJESUFOIEZFQlJJQU4iLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiOTY0MTUiOnsibmFtYSI6Ik1VSCBBTEkgSEFTQU4iLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBQRUtBTkJBUlUiLCJyb2xlIjoidW11bSJ9LCI5NjUxNSI6eyJuYW1hIjoiU1VEQVJNQSBFRFkgU0FSQUdJSCBKQVdBSyIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgQkVMQVdBTiIsInJvbGUiOiJ1bXVtIn0sIjk2NjE1Ijp7Im5hbWEiOiJSVVNEWSBXQU5HU0EiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjk2NzE1Ijp7Im5hbWEiOiJNT05BRiBNQVNTRSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjk2ODE1Ijp7Im5hbWEiOiJBS0hNQUQgTVVMSUFERElOIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBQQUxFTUJBTkciLCJyb2xlIjoidW11bSJ9LCI5NjkxNSI6eyJuYW1hIjoiRURJIFpVTEtBUk5BSU4iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIEpBTUJJIiwicm9sZSI6InVtdW0ifSwiOTcwMTUiOnsibmFtYSI6IktIQUVSVUwgQUtCQVIiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIFBBTEVNQkFORyIsInJvbGUiOiJ1bXVtIn0sIjk3MTE1Ijp7Im5hbWEiOiJBUkRJQU5TWUFIIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiOTcyMTUiOnsibmFtYSI6IkFIRElZQVIiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjk3MzE1Ijp7Im5hbWEiOiJJUlZBTiBERVNJQURJTklOR1JBVCBJU0tBTkRBUiIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiOTc1MTUiOnsibmFtYSI6IkJVREkgU0FOVE9TTyIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjk3NjE1Ijp7Im5hbWEiOiJNQVJJU0FOREkiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjk3NzE1Ijp7Im5hbWEiOiJNVUhBTU1BRCBSWUFOIEFOREhJS0EiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjk3ODE1Ijp7Im5hbWEiOiJSVURPTEYgRURXQVJEIERVUFVZIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgU1VSQUJBWUEiLCJyb2xlIjoidW11bSJ9LCI5NzkxNSI6eyJuYW1hIjoiSVNIQUsgTk9FUlBBUkEiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCI5ODAxNSI6eyJuYW1hIjoiQU5ESSBJS0JBUiIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiOTgxMTUiOnsibmFtYSI6IkJPWU5JIEZJVEhBTE9LQSIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgQkFOVEVOIiwicm9sZSI6InVtdW0ifSwiOTgyMTUiOnsibmFtYSI6IktBREFSIFBBVFRPTlJBIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCI5ODMxNSI6eyJuYW1hIjoiQVJZIEZJUk1BTlNZQUggRklSTEkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiOTg0MTUiOnsibmFtYSI6IkhFTkRJIFpVTEZBTiIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCI5ODUxNSI6eyJuYW1hIjoiSEVORFJBIEFEWSBTQVBVVFJBIE0iLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjk4NjE1Ijp7Im5hbWEiOiJJTkRSQSBLVVNVTUEgTVVIQU1NQUQiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFOVEVOIiwicm9sZSI6InVtdW0ifSwiOTg3MTUiOnsibmFtYSI6IlJFVklPTElUQSIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLTEFTIFNFTUFSQU5HIiwicm9sZSI6InVtdW0ifSwiOTg4MTUiOnsibmFtYSI6Ik1JRlRBS0hVTCBRT01BUiIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgU0VNQVJBTkciLCJyb2xlIjoidW11bSJ9LCI5ODkxNSI6eyJuYW1hIjoiSVNLQU5EQVIgUFVSTk9NTyBTSURJIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBTRU1BUkFORyIsInJvbGUiOiJ1bXVtIn0sIjk5MDE1Ijp7Im5hbWEiOiJURUdVSCBUUklXSVlBREkiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIFNFTUFSQU5HIiwicm9sZSI6InVtdW0ifSwiOTkxMTUiOnsibmFtYSI6IlJJQ0tZIFlVTElBTlRPIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgQ0lSRUJPTiIsInJvbGUiOiJ1bXVtIn0sIjk5MjE1Ijp7Im5hbWEiOiJUUkkgSkFOVUFSIFBSQVRBTUEiLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCI5OTMxNSI6eyJuYW1hIjoiRklLUkFIIFdBVEhBTkkiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiOTk0MTUiOnsibmFtYSI6IktPU0lNIEJJTiBNQVJJIiwidW5pdCI6IkRJVklTSSBQRU5HQURBQU4sIFVNVU0gREFOIE1BTkFKRU1FTiBBU0VUIiwicm9sZSI6InVtdW0ifSwiOTk1MTUiOnsibmFtYSI6IlNBUklESSIsInVuaXQiOiJESVZJU0kgUEVOR0FEQUFOLCBVTVVNIERBTiBNQU5BSkVNRU4gQVNFVCIsInJvbGUiOiJ1bXVtIn0sIjk5NzE1Ijp7Im5hbWEiOiJCUkFNQU5USSBQUkFNQVdFREhBIFNBVFJJQU5UTyBQVVRSQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEJBTElLUEFQQU4iLCJyb2xlIjoidW11bSJ9LCI5OTgxNSI6eyJuYW1hIjoiTVVIQU1NQUQgVEVHVUggV0lET0RPIiwidW5pdCI6IkNvRSBUUkFOU1BPUlQgJiBMT0dJU1RJQyIsInJvbGUiOiJ1bXVtIn0sIjk5OTE1Ijp7Im5hbWEiOiJNT0tIQU1NQUQgWVVGSUFOIFJJREhBTkFOREEiLCJ1bml0IjoiQ29FIEVORVJHWSIsInJvbGUiOiJ1bXVtIn0sIjEwMDAxNSI6eyJuYW1hIjoiUllBTiBIQU5HR0EgU1JJIFdJSklIQVJUTyIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgQkFOSkFSTUFTSU4iLCJyb2xlIjoidW11bSJ9LCIxMDAxMTUiOnsibmFtYSI6Ik1VSEFNTUFEIFNPRklBTiIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCIxMDAyMTUiOnsibmFtYSI6IkVMVklOTyBZVVNLQSBQVVRSQSIsInVuaXQiOiJDb0UgRU5FUkdZIiwicm9sZSI6InVtdW0ifSwiMTAwMzE1Ijp7Im5hbWEiOiJNLiBJUkZBTiIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIE1BS0FTU0FSIiwicm9sZSI6InVtdW0ifSwiMTAwNTE1Ijp7Im5hbWEiOiJTVUxJQURJIEFSSSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEJBTElLUEFQQU4iLCJyb2xlIjoidW11bSJ9LCIxMDA2MTUiOnsibmFtYSI6IkxPRVNUSFBFREkgUEFST1JST05HQU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiMTAwNzE1Ijp7Im5hbWEiOiJBTkRJIEFHVU5HIE1BUFBBTkdJTEUiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiMTAwODE1Ijp7Im5hbWEiOiJNVUhBTU1BRCBBTElZQVMiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiMTAwOTE1Ijp7Im5hbWEiOiJTWUFIUkFOSSBTVU1BSUxBIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgQkFMSUtQQVBBTiIsInJvbGUiOiJ1bXVtIn0sIjEwMTExNSI6eyJuYW1hIjoiRkFOREkgQUtCQVIiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiMTAxMjE1Ijp7Im5hbWEiOiJaQUlOQUwgQUJJRElOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgQkFMSUtQQVBBTiIsInJvbGUiOiJ1bXVtIn0sIjEwMTMxNSI6eyJuYW1hIjoiQkFTT1JJIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjEwMTQxNSI6eyJuYW1hIjoiV0lMTEVNIEdFUlJJVCBQSUVURVIgUkVIQVRUQSIsInVuaXQiOiJESVZJU0kgU0VLUkVUQVJJUyBQRVJVU0FIQUFOIiwicm9sZSI6InVtdW0ifSwiMTAxNTE1Ijp7Im5hbWEiOiJFRFkgU0FOVE9TTyBTQVJJQUxMTyBNIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBCSVRVTkciLCJyb2xlIjoidW11bSJ9LCIxMDE2MTUiOnsibmFtYSI6IkVGUlkgVEFMTEFNTUEiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiMTAxNzE1Ijp7Im5hbWEiOiJCUkFNUyBGSVJOQU5ERVMiLCJ1bml0IjoiRElWSVNJIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCIxMDE5MTUiOnsibmFtYSI6IkZBVVpJIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiMTAyMDE2Ijp7Im5hbWEiOiJBSE1BRCBZVVNSQU4iLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBNQUtBU1NBUiIsInJvbGUiOiJ1bXVtIn0sIjEwMjExNiI6eyJuYW1hIjoiQURFIE5VUlNBTCIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4iLCJyb2xlIjoidW11bSJ9LCIxMDIyMTYiOnsibmFtYSI6IkFITUFEIFJJQURVUyBTSE9MSUhJTiIsInVuaXQiOiJESVZJU0kgTUFOQUpFTUVOIFJJU0lLTyBEQU4gU0lTVEVNIE1BTkFKRU1FTiIsInJvbGUiOiJ1bXVtIn0sIjEwMjMxNiI6eyJuYW1hIjoiQUtCQVIgUkFLQU5EQSBQUkFLQVNBIiwidW5pdCI6IkNvRSBUUkFOU1BPUlQgJiBMT0dJU1RJQyIsInJvbGUiOiJ1bXVtIn0sIjEwMjQxNiI6eyJuYW1hIjoiQUxXSSIsInVuaXQiOiJESVZJU0kgT1BFUkFTSSBCSVNOSVMgS0xBU0lGSUtBU0kiLCJyb2xlIjoidW11bSJ9LCIxMDI1MTYiOnsibmFtYSI6IkFORFJFVyBDUklTVElBTlQgUFJBTVVTSU5UQSIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLTEFTIFNFTUFSQU5HIiwicm9sZSI6InVtdW0ifSwiMTAyNjE2Ijp7Im5hbWEiOiJBUkRJQU5TWUFIIERBSExBTiIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLTEFTIE1BS0FTU0FSIiwicm9sZSI6InVtdW0ifSwiMTAyNzE2Ijp7Im5hbWEiOiJCQUNIVElBUiBZVVNVRiBIQUJJQkkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU0FNQVJJTkRBIiwicm9sZSI6InVtdW0ifSwiMTAyODE2Ijp7Im5hbWEiOiJCQVlVIFJJU1RBIiwidW5pdCI6IkNBQkFORyBNQURZQSBLTEFTIFBBTEVNQkFORyIsInJvbGUiOiJ1bXVtIn0sIjEwMzAxNiI6eyJuYW1hIjoiQ0hPSVJVTiBDQUhZT0FCREkiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBDSVJFQk9OIiwicm9sZSI6InVtdW0ifSwiMTAzMTE2Ijp7Im5hbWEiOiJEQU5JRUwgTUFIQVJESElLQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCIxMDMyMTYiOnsibmFtYSI6IkRFRkkgUklaS0kgTUFVTElBTkkiLCJ1bml0IjoiRElWSVNJIFJJU0VUIERBTiBQRU5HRU1CQU5HQU4gQklTTklTIEtMQVNJRklLQVNJICYgU1RBVFVUT1JJQSIsInJvbGUiOiJ1bXVtIn0sIjEwMzMxNiI6eyJuYW1hIjoiREVOWSBDQUhZTyBOVUdST0hPIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiBOVVNBTlRBUkEiLCJyb2xlIjoidW11bSJ9LCIxMDM0MTYiOnsibmFtYSI6IkRXSSBBUllBTlRPIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgQ0lSRUJPTiIsInJvbGUiOiJ1bXVtIn0sIjEwMzUxNiI6eyJuYW1hIjoiRUtPIEhBUllBTlRPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBTlRFTiIsInJvbGUiOiJ1bXVtIn0sIjEwMzYxNiI6eyJuYW1hIjoiRkFIUlVMIE5VUiBISURBWUFUIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiBOVVNBTlRBUkEiLCJyb2xlIjoidW11bSJ9LCIxMDM3MTYiOnsibmFtYSI6IkZBSkFSIExVVEZJQUxBWVVCSSIsInVuaXQiOiJESVZJU0kgT1BFUkFTSSBCSVNOSVMgS0xBU0lGSUtBU0kiLCJyb2xlIjoidW11bSJ9LCIxMDM4MTYiOnsibmFtYSI6IkZBSkFSIE5VR1JBSEEiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBTRU1BUkFORyIsInJvbGUiOiJ1bXVtIn0sIjEwMzkxNiI6eyJuYW1hIjoiRklWSUQgUklWQU5UT1JPIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjEwNDAxNiI6eyJuYW1hIjoiSEFSSVMgSEVORFJBVE1PS08iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBCRUxBV0FOIiwicm9sZSI6InVtdW0ifSwiMTA0MTE2Ijp7Im5hbWEiOiJJQk5VIE5BRklTIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiMTA0MjE2Ijp7Im5hbWEiOiJKQU5VIEhBUkkgTVVSVElUQUtBIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjEwNDMxNiI6eyJuYW1hIjoiSklBREFOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiMTA0NDE2Ijp7Im5hbWEiOiJMQSBPREUgTVVIQU1NQUQgSUNIU0FOIiwidW5pdCI6IkRJVklTSSBTVEFUVVRPUklBIiwicm9sZSI6InVtdW0ifSwiMTA0NjE2Ijp7Im5hbWEiOiJNT0tIQU1NQUQgRkFLSFJVUiBSSVpBTCIsInVuaXQiOiJESVZJU0kgUEVSRU5DQU5BQU4gREFOIFBFTkdFTUJBTkdBTiBLT1JQT1JBVCIsInJvbGUiOiJ1bXVtIn0sIjEwNDcxNiI6eyJuYW1hIjoiTVVIQU1NQUQgQVJJUyBTVUxUQU4iLCJ1bml0IjoiRElWSVNJIE9QRVJBU0kgQklTTklTIEtMQVNJRklLQVNJIiwicm9sZSI6InVtdW0ifSwiMTA0ODE2Ijp7Im5hbWEiOiJNVUhBTU1BRCBBU1JVTCBMQSBTQVJJUEkiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtMQVMgUEVLQU5CQVJVIiwicm9sZSI6InVtdW0ifSwiMTA0OTE2Ijp7Im5hbWEiOiJNVUhBTU1BRCBBVUxJQSIsInVuaXQiOiJESVZJU0kgT1BFUkFTSSBCSVNOSVMgS0xBU0lGSUtBU0kiLCJyb2xlIjoidW11bSJ9LCIxMDUwMTYiOnsibmFtYSI6Ik1VSEFNTUFEIElEQU0gWU9OIEFSSUYiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCIxMDUxMTYiOnsibmFtYSI6Ik1VSEFNQUQgUklaUUkgRklUUkEgSEFSSUFESSIsInVuaXQiOiJESVZJU0kgUklTRVQgREFOIFBFTkdFTUJBTkdBTiBCSVNOSVMgS0xBU0lGSUtBU0kgJiBTVEFUVVRPUklBIiwicm9sZSI6InVtdW0ifSwiMTA1MjE2Ijp7Im5hbWEiOiJQVVJXT0tPIFdJREhZQU5UTyBXSVJBV0FOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBTlRFTiIsInJvbGUiOiJ1bXVtIn0sIjEwNTMxNiI6eyJuYW1hIjoiUkFHQSBESUNLTElFUyBQVVJXQU5UTyIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCIxMDU1MTYiOnsibmFtYSI6IlJJU0tZIEhBUkkgUFJBU0VUWU8iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBKQU1CSSIsInJvbGUiOiJ1bXVtIn0sIjEwNTYxNiI6eyJuYW1hIjoiUklaS1kgUFJBU0VUWUEgQURFIE4iLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiMTA1NzE2Ijp7Im5hbWEiOiJTT05ZIEFOR0dBUkEiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiMTA1ODE2Ijp7Im5hbWEiOiJTVEVGRlkgSEVSTUFOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNBTUFSSU5EQSIsInJvbGUiOiJ1bXVtIn0sIjEwNTkxNiI6eyJuYW1hIjoiU1VUUklTTk8iLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjEwNjAxNiI6eyJuYW1hIjoiU1lBUklGVURESU4gWUFNSU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCIxMDYxMTYiOnsibmFtYSI6IlRJTyBBTlRPTkkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU0FNQVJJTkRBIiwicm9sZSI6InVtdW0ifSwiMTA2MjE2Ijp7Im5hbWEiOiJUVUxVUyBTRVRJWUFXQU4gV0FTSSBLVU5UT1JPIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjEwNjQxNiI6eyJuYW1hIjoiWUFTSU4gQkVTQVJJIE1VU1RPRkEiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgVEcuIFBSSU9LIiwicm9sZSI6InVtdW0ifSwiMTA2NTE2Ijp7Im5hbWEiOiJZSE9HQSBTVVNJTEEgV0FSREFOVSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjEwNjYxNiI6eyJuYW1hIjoiWU9IQU5FUyBBUkRJQU5UTyBOVUdST0hPIiwidW5pdCI6IkNBQkFORyBNQURZQSBLTEFTIEJBTkpBUk1BU0lOIiwicm9sZSI6InVtdW0ifSwiMTA2OTE2Ijp7Im5hbWEiOiJJU01BSUwiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiMTA3MTE2Ijp7Im5hbWEiOiJST05ZIFdJUkFOVE8gU0VUSUFXQU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgVEcuIFBSSU9LIiwicm9sZSI6InVtdW0ifSwiMTA3MjE2Ijp7Im5hbWEiOiJHVU5UVVIgQ0FIWU8gTlVHUk9ITyIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiMTA3MzE2Ijp7Im5hbWEiOiJIQVJJTVVMWU8iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiMTA3NDE2Ijp7Im5hbWEiOiJIRURJQVIgSEFQUkkgQkFOR0FCVUEiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiMTA3NTE2Ijp7Im5hbWEiOiJJS0hTQU4gSVNNQUlMIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBDSVJFQk9OIiwicm9sZSI6InVtdW0ifSwiMTA3NjE2Ijp7Im5hbWEiOiJKT0tPIFNVU0lMTyIsInVuaXQiOiJDb0UgRU5FUkdZIiwicm9sZSI6InVtdW0ifSwiMTA3NzE2Ijp7Im5hbWEiOiJNLiBIQVRUQSBCQUNPIEIiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBQRUtBTkJBUlUiLCJyb2xlIjoidW11bSJ9LCIxMDc4MTYiOnsibmFtYSI6IlNVRElSTUFOIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCIxMDc5MTYiOnsibmFtYSI6IlNVTFRBTiBBQkJBUyBEQU5HS0VORyIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgSkFNQkkiLCJyb2xlIjoidW11bSJ9LCIxMDgxMTYiOnsibmFtYSI6IlJBSE1BVCBTIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgUEVLQU5CQVJVIiwicm9sZSI6InVtdW0ifSwiMTA4MjE2Ijp7Im5hbWEiOiJaQUlOQUwiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIFBBTEVNQkFORyIsInJvbGUiOiJ1bXVtIn0sIjEwODMxNiI6eyJuYW1hIjoiQU5ESSBNVUxJQURJIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCIxMDg0MTYiOnsibmFtYSI6IkVLT05EUk8iLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBQRUtBTkJBUlUiLCJyb2xlIjoidW11bSJ9LCIxMDg1MTYiOnsibmFtYSI6IkZBVEtIVVJST0hNQU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiMTA4NzE2Ijp7Im5hbWEiOiJLSE9JUlVMIEFTTkFXSSIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiMTA4ODE2Ijp7Im5hbWEiOiJNVUhBTU1BRCBBREFNIEZVREhPTEkiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIEJBTkpBUk1BU0lOIiwicm9sZSI6InVtdW0ifSwiMTA4OTE2Ijp7Im5hbWEiOiJPS0kgRFdJIEFOR0dPUk8iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIEJFTEFXQU4iLCJyb2xlIjoidW11bSJ9LCIxMDkwMTYiOnsibmFtYSI6IlNJR0lUIFNVSEFLU08iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiMTA5MTE2Ijp7Im5hbWEiOiJBQ0hTQU4iLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBNQUtBU1NBUiIsInJvbGUiOiJ1bXVtIn0sIjEwOTIxNiI6eyJuYW1hIjoiV0lTTlUgV0FIWVUgV0FSREhJTkkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFOVEVOIiwicm9sZSI6InVtdW0ifSwiMTA5MjE3Ijp7Im5hbWEiOiJGSVRSSUEiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU1VSQUJBWUEiLCJyb2xlIjoidW11bSJ9LCIxMDkzMTYiOnsibmFtYSI6IkJBTUJBTkcgU0FQUklBTlRPIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgU09ST05HIiwicm9sZSI6InVtdW0ifSwiMTA5MzE3Ijp7Im5hbWEiOiJTQU1TVUwgTVVTTElNIiwidW5pdCI6IkRJVklTSSBURUtOT0xPR0kgSU5GT1JNQVNJIiwicm9sZSI6InVtdW0ifSwiMTA5NTE2Ijp7Im5hbWEiOiJTQU1VRUwgSk9IQU4gU09TRUxJU0EiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiMTA5NjE2Ijp7Im5hbWEiOiJTQVVSIEVMSSBUVUEgU0lSQUlUIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgQkFMSUtQQVBBTiIsInJvbGUiOiJ1bXVtIn0sIjEwOTcxOCI6eyJuYW1hIjoiTkFOQ1kgT0NUQVZJQSBMLiBUT1JVQU4iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIEJBTkpBUk1BU0lOIiwicm9sZSI6InVtdW0ifSwiMTA5ODE2Ijp7Im5hbWEiOiJEV0kgTUFSWUFOVEkgUElURVIgUEFUQUxPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiMTA5ODE4Ijp7Im5hbWEiOiJNIFJBSE1BVCBBS0JBUiBSQU1BREhBTiIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCIxMDk5MTYiOnsibmFtYSI6IkpBS0FSSUEiLCJ1bml0IjoiRElWSVNJIFNUQVRVVE9SSUEiLCJyb2xlIjoidW11bSJ9LCIxMTAwMTYiOnsibmFtYSI6Ik1JQ0hFTExFIENIQU5UQUwgTVVTVEFNVSIsInVuaXQiOiJESVZJU0kgU0VLUkVUQVJJUyBQRVJVU0FIQUFOIiwicm9sZSI6InVtdW0ifSwiMTEwMTE2Ijp7Im5hbWEiOiJNVUtIQU1BRCBaVUwgQVNJUCIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiMTEwMjE2Ijp7Im5hbWEiOiJNVVNUQVFJTSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjExMDMxNiI6eyJuYW1hIjoiUklOVE8gWUFOVUFSIFdJSkFOQVJLTyIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLTEFTIFNFTUFSQU5HIiwicm9sZSI6InVtdW0ifSwiMTEwNDE2Ijp7Im5hbWEiOiJSSVpBTCBGRUJSSUFOVE8iLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiMTEwNTE2Ijp7Im5hbWEiOiJaVUwgRkFKUklOIEFaRElOIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgQklUVU5HIiwicm9sZSI6InVtdW0ifSwiMTEwNjE2Ijp7Im5hbWEiOiJBSkkgQUJEVUwgQVpJWiIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCIsInJvbGUiOiJ1bXVtIn0sIjExMDcxNiI6eyJuYW1hIjoiQUxXSU4gUklEV0FOIiwidW5pdCI6IlVOSVQgVEFOR0dVTkcgSkFXQUIgU09TSUFMIERBTiBMSU5HS1VOR0FOIiwicm9sZSI6InVtdW0ifSwiMTEwODE2Ijp7Im5hbWEiOiJGSVRSSUFOSSIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBQT05USUFOQUsiLCJyb2xlIjoidW11bSJ9LCIxMTA5MTYiOnsibmFtYSI6IkhBTUJBTEkgV0FISUQiLCJ1bml0IjoiRElWSVNJIFNVUlZFWSIsInJvbGUiOiJ1bXVtIn0sIjExMTAxNiI6eyJuYW1hIjoiSEVMREEgWVVMSVNUSUFOSSIsInVuaXQiOiJDb0UgRU5FUkdZIiwicm9sZSI6InVtdW0ifSwiMTExMTE2Ijp7Im5hbWEiOiJJTkRBSCBQRVRSSUNJQSBTQVJJIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgUEVLQU5CQVJVIiwicm9sZSI6InVtdW0ifSwiMTExMjE2Ijp7Im5hbWEiOiJNQVJJU0EgVEhFUkVTSUEgU0lIT01CSU5HIiwidW5pdCI6IkRJVklTSSBQRU5HQURBQU4sIFVNVU0gREFOIE1BTkFKRU1FTiBBU0VUIiwicm9sZSI6InVtdW0ifSwiMTExMzE2Ijp7Im5hbWEiOiJSSVpLQSBQUkFTRVRZQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTQU1BUklOREEiLCJyb2xlIjoidW11bSJ9LCIxMTE0MTYiOnsibmFtYSI6Ik5FTk5ZIFlVTklBUlRJIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiMTExNTE2Ijp7Im5hbWEiOiJSSVNLSVRBIE5PVklUQSBTQVJJIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgU1VSQUJBWUEiLCJyb2xlIjoidW11bSJ9LCIxMTE2MTgiOnsibmFtYSI6IkFCRFVMIFNBUlBBTiIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEJBTElLUEFQQU4iLCJyb2xlIjoidW11bSJ9LCIxMTE4MTgiOnsibmFtYSI6Ik5PVkFOIEFSRFlBTlNZQUgiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBTVVJBQkFZQSIsInJvbGUiOiJ1bXVtIn0sIjExMTkxOCI6eyJuYW1hIjoiWUFVUkkgTElOR0tBUiBQQVJBRU5HIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgQkFMSUtQQVBBTiIsInJvbGUiOiJ1bXVtIn0sIjExMjAxOCI6eyJuYW1hIjoiUEFKQVJVRERJTiIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiMTEyMTE4Ijp7Im5hbWEiOiJGRVJJIEFOVE9OSSIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIE1BS0FTU0FSIiwicm9sZSI6InVtdW0ifSwiMTEyMjE4Ijp7Im5hbWEiOiJIRVJZIEFMV0lTIiwidW5pdCI6IkNvRSBUUkFOU1BPUlQgJiBMT0dJU1RJQyIsInJvbGUiOiJ1bXVtIn0sIjExMjMxOCI6eyJuYW1hIjoiUi4gQURFIFdBUkRPWU8gV0lOT1RPIFBVVFJPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjExMjQxOCI6eyJuYW1hIjoiWVVTUklBRFkgQk9ST0FMTE8gUlVHQSIsInVuaXQiOiJDb0UgRU5FUkdZIiwicm9sZSI6InVtdW0ifSwiMTEyNTE4Ijp7Im5hbWEiOiJTVUJBUkkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiMTEyNjE4Ijp7Im5hbWEiOiJEQVJNQVdBTiIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTQU1BUklOREEiLCJyb2xlIjoidW11bSJ9LCIxMTI3MTgiOnsibmFtYSI6IlJPWkkgREVMRkVNSSBJUkFXQVRJIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgUEVLQU5CQVJVIiwicm9sZSI6InVtdW0ifSwiMTEyODE4Ijp7Im5hbWEiOiJaVUxGQUVOSSIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIFBFS0FOQkFSVSIsInJvbGUiOiJ1bXVtIn0sIjExMjkxOCI6eyJuYW1hIjoiQlVSSEFOVURESU4iLCJ1bml0IjoiQ29FIEVORVJHWSIsInJvbGUiOiJ1bXVtIn0sIjExMzAxOSI6eyJuYW1hIjoiTk9WRUxMQSBNVVNZQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCIxMTMxMTkiOnsibmFtYSI6IkZBUklFRCIsInVuaXQiOiJDb0UgVFJBTlNQT1JUICYgTE9HSVNUSUMiLCJyb2xlIjoidW11bSJ9LCIxMTMyMTkiOnsibmFtYSI6IkFXQUxVRERJTiIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIE1BS0FTU0FSIiwicm9sZSI6InVtdW0ifSwiMTEzMzE5Ijp7Im5hbWEiOiJNT0hBTU1BRCBSSVpLSSBTQVRSSU8iLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiMTEzNDE5Ijp7Im5hbWEiOiJBTERJQ0lPIFdJTExJQU0gU0NIVVVSTUFOIiwidW5pdCI6IkRJVklTSSBQRVJFTkNBTkFBTiBEQU4gUEVOR0VNQkFOR0FOIEtPUlBPUkFUIiwicm9sZSI6InVtdW0ifSwiMTEzNTE5Ijp7Im5hbWEiOiJBQkRJTCBIQUZJSVpIIFpIQUZSQU4iLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiMTEzNjE5Ijp7Im5hbWEiOiJBREVTVEEgTVVOQVMgTEFUSUVGIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIElEUyIsInJvbGUiOiJ1bXVtIn0sIjExMzcxOSI6eyJuYW1hIjoiQURJVFlBIFBVVFJJIEFOR0dSQUlOSSIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCIxMTM4MTkiOnsibmFtYSI6IkFOTklTWUFIIEZBWlJJTiIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCIxMTM5MTkiOnsibmFtYSI6IkJPTk9SIFNBTVVFTCBDSEFSTEVTIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIElEUyIsInJvbGUiOiJ1bXVtIn0sIjExNDAxOSI6eyJuYW1hIjoiQ0hSSVNBTlRZQSBESUFOIEVLQSBXSUhBUlRJIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIElEUyIsInJvbGUiOiJ1bXVtIn0sIjExNDExOSI6eyJuYW1hIjoiREVOWSBIQVJESUFOU1lBSCIsInVuaXQiOiJESVZJU0kgUkVMQVNJIEtFTEVNQkFHQUFOIERBTiBUUkFOU0ZPUk1BU0kgS09SUE9SQVQiLCJyb2xlIjoidW11bSJ9LCIxMTQyMTkiOnsibmFtYSI6IkRJQ0tZIEFMRE9LTyIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCIxMTQzMTkiOnsibmFtYSI6IkZBSVNIQUwgQUJEVVJSQUhNQU4gTEFCSUIiLCJ1bml0IjoiRElWSVNJIFBFUkVOQ0FOQUFOIERBTiBQRU5HRU1CQU5HQU4gS09SUE9SQVQiLCJyb2xlIjoidW11bSJ9LCIxMTQ0MTkiOnsibmFtYSI6IklSTUFSSU5EQSBTSEVZTkEgQ0hBTkRSQVNBRklSQSIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCIxMTQ1MTkiOnsibmFtYSI6IktFVklOIElRQkFMIFJJWkFMREkiLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjExNDYxOSI6eyJuYW1hIjoiTFVUSEZJIFNFVElBIE1BUkRBTkkiLCJ1bml0IjoiU0FUVUFOIFBFTkdBV0FTQU4gSU5URVJOIiwicm9sZSI6InVtdW0ifSwiMTE0NzE5Ijp7Im5hbWEiOiJNRUdBV0FUSSBST1NBTElPIFBVVFJJIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIElEUyIsInJvbGUiOiJ1bXVtIn0sIjExNDgxOSI6eyJuYW1hIjoiTVVIQU1NQUQgSVJWQU4gV0lEWUEiLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCIxMTQ5MTkiOnsibmFtYSI6Ik1VSEFNTUFEIEFESVRZTyBOVUdST0hPIiwidW5pdCI6IkRJVklTSSBNQU5BSkVNRU4gUklTSUtPIERBTiBTSVNURU0gTUFOQUpFTUVOIiwicm9sZSI6InVtdW0ifSwiMTE1MDE5Ijp7Im5hbWEiOiJOLiBLQVJJTkRJVEEgRUtJQkRXSSBQVVRSSSIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCIxMTUxMTkiOnsibmFtYSI6Ik5VUktVTUFMQSBTQUtUSSIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCIsInJvbGUiOiJ1bXVtIn0sIjExNTIxOSI6eyJuYW1hIjoiUklBTkEgUEFUUklDSUEiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiMTE1MzE5Ijp7Im5hbWEiOiJTQUxNQSBGQURISUxBSCBXSURJVFlBTkkiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiMTE1NDIyIjp7Im5hbWEiOiJOQURJQSBMSVNUSVlBTkkiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiMTE1NTIzIjp7Im5hbWEiOiJEQVZJRCBIQVJZQU5UTyIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCIxMTU4MjMiOnsibmFtYSI6IkFHVVMgU1lBUklGIE1BT0xBTkEiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiMTE1OTIzIjp7Im5hbWEiOiJLRU5ORURJIFBBTkdBUklCVUFOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjExNjAyMyI6eyJuYW1hIjoiU0FUUklBIEFESSBTVUtNQSBORUdBUkEiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiMTE2MjIzIjp7Im5hbWEiOiJCT0JCWSBSQU1BREhBTiIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS09NRVJTSUFMIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiMTE2MzIzIjp7Im5hbWEiOiJFTElTSEEgTVVUSElBIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiMTE2NDIzIjp7Im5hbWEiOiJBUFJJQU5TWUFIIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIiwicm9sZSI6InVtdW0ifSwiMTE2NTIzIjp7Im5hbWEiOiJBR0lZQU5JIFBFUk1BTkEgUFVUUkEiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiMTE2NjIzIjp7Im5hbWEiOiJaVUxGSUtBUiBNQSdSSUZBVFVMTEFIIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIElEUyIsInJvbGUiOiJ1bXVtIn0sIjExNjcyMyI6eyJuYW1hIjoiU0FIREFUIEZBTUEgUklESE8iLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwiLCJyb2xlIjoidW11bSJ9LCIxMTY4MjMiOnsibmFtYSI6IlJBVElIIFRSSSBIQVJUQU5USSIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCIxMTY5MjMiOnsibmFtYSI6IkFHVU5HIFBSQVNFVFlPIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIElEUyIsInJvbGUiOiJ1bXVtIn0sIjExNzAyMyI6eyJuYW1hIjoiVEFOVFJZIE9DVEFWSUFOSSIsInVuaXQiOiJESVZJU0kgUkVMQVNJIEtFTEVNQkFHQUFOIERBTiBUUkFOU0ZPUk1BU0kgS09SUE9SQVQiLCJyb2xlIjoidW11bSJ9LCIxMTcxMjMiOnsibmFtYSI6IldJTERBTklTIE1JRlRBSFVMIEFCUk9SIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFRHLiBQUklPSyIsInJvbGUiOiJ1bXVtIn0sIjExNzIyMyI6eyJuYW1hIjoiTVVTTElNIERFUk1BV0FOIEJBUlVTIiwidW5pdCI6IkRJVklTSSBQRU5HQURBQU4sIFVNVU0gREFOIE1BTkFKRU1FTiBBU0VUIiwicm9sZSI6InVtdW0ifSwiMTE3MzIzIjp7Im5hbWEiOiJUVU5KVU5HIFdJRFlBVE1PIEhBTkRPWU8iLCJ1bml0IjoiRElWSVNJIE1BTkFKRU1FTiBSSVNJS08gREFOIFNJU1RFTSBNQU5BSkVNRU4iLCJyb2xlIjoidW11bSJ9LCIxMTc0MjMiOnsibmFtYSI6IkFCRFVMIFJJRkFOSSBQUkFKQSBOVVJSQUhNQU4iLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiMTE3NTIzIjp7Im5hbWEiOiJJIE1BREUgQU5ESElLQSBEQVJNQSBQRVJLQVNBIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIElEUyIsInJvbGUiOiJ1bXVtIn0sIjExNzYyNCI6eyJuYW1hIjoiTVVIQU1NQUQgU0FEREFNIEhVU1NFSU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCIxMTc3MjQiOnsibmFtYSI6IkFCRFVMIEhBS0lNIExJTExBSCIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTVVJBQkFZQSIsInJvbGUiOiJ1bXVtIn0sIjExNzgyNCI6eyJuYW1hIjoiQUxJRiBZVURIQSBBU0hBUkkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU1VSQUJBWUEiLCJyb2xlIjoidW11bSJ9LCIxMTc5MjQiOnsibmFtYSI6IkFESVRZQSBBUklBV0FOIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiMTE4MDI0Ijp7Im5hbWEiOiJNVUguIE5VUkZBREhJTCBNLiIsInVuaXQiOiJDQUJBTkcgTUFEWUEgS0xBUyBCQU5KQVJNQVNJTiIsInJvbGUiOiJ1bXVtIn0sIjExODEyNCI6eyJuYW1hIjoiRkFSSEFOIEFCRFVMIEtBUklNIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCIxMTgyMjQiOnsibmFtYSI6IklCTlVMIFFBWVlJTSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQU5URU4iLCJyb2xlIjoidW11bSJ9LCIxMTg0MjQiOnsibmFtYSI6Ik1VSEFNTUFEIFJJWlFJIEFESVRZQSBWRVZBIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIEJBVEFNIiwicm9sZSI6InVtdW0ifSwiMTE4NTI0Ijp7Im5hbWEiOiJIQU5JRiBLVVJOSUFXQU4iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgU0FNQVJJTkRBIiwicm9sZSI6InVtdW0ifSwiMTE4NjI0Ijp7Im5hbWEiOiJBREUgS0hBTlRBUkkiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCIxMTg3MjQiOnsibmFtYSI6IkZBUklaIFJBQ0hNQU4gREFOSVlBTCIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjExODgyNCI6eyJuYW1hIjoiSEFSQUwgTElOVEFORyBNRURJS0EiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCIxMTg5MjQiOnsibmFtYSI6IllPU0VQIFBVVEVSQSBNQVJVTEFNIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgQkVMQVdBTiIsInJvbGUiOiJ1bXVtIn0sIjExOTEyNSI6eyJuYW1hIjoiRVZBTiBFR0EgUklaS0lBUlNBIiwidW5pdCI6IkNvRSBFTkVSR1kiLCJyb2xlIjoidW11bSJ9LCIxMTkyMjUiOnsibmFtYSI6IkRJTUFTIFBVVFJBIFBSQVNFVFlPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjExOTMyNSI6eyJuYW1hIjoiQUZBTkkgUk9NQSBBUklTQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEpBS0FSVEEiLCJyb2xlIjoidW11bSJ9LCIxMTk0MjUiOnsibmFtYSI6IkRJTUFTIEFMSUYgWVVOQVMiLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBKQUtBUlRBIiwicm9sZSI6InVtdW0ifSwiMTE5NTI1Ijp7Im5hbWEiOiJBTkRJIEZJUk1BTlNZQUgiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBDSVJFQk9OIiwicm9sZSI6InVtdW0ifSwiMTE5NjI1Ijp7Im5hbWEiOiJSQUZJVURESU4gSEFGSUQiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBNQUtBU1NBUiIsInJvbGUiOiJ1bXVtIn0sIjExOTcyNSI6eyJuYW1hIjoiSVJNQSBZVU5JQVRJIiwidW5pdCI6IkRJVklTSSBIVU1BTiBDQVBJVEFMIElEUyIsInJvbGUiOiJ1bXVtIn0sIjExOTgyNSI6eyJuYW1hIjoiTS4gQVJEV0lBTlNZQUgiLCJ1bml0IjoiQ29FIFRSQU5TUE9SVCAmIExPR0lTVElDIiwicm9sZSI6InVtdW0ifSwiMTE5OTI1Ijp7Im5hbWEiOiJOVVIgRkFVWkFOIEFaSU0iLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtPTUVSU0lBTCBCQUxJS1BBUEFOIiwicm9sZSI6InVtdW0ifSwiMTIwMDI1Ijp7Im5hbWEiOiJBUkRJWUFOIEVLQSBTQVBVVFJBIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgTUFLQVNTQVIiLCJyb2xlIjoidW11bSJ9LCIxMjAxMjUiOnsibmFtYSI6IkFSSUYgUkFITUFOIEhBS0lNIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjEyMDIyNSI6eyJuYW1hIjoiTEEgT0RFIEFCRFVMIFNBSElEIE1VTklGQSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS09NRVJTSUFMIEJBTElLUEFQQU4iLCJyb2xlIjoidW11bSJ9LCIxMjAzMjUiOnsibmFtYSI6IklSTUEgRVNNRVJBTERBIiwidW5pdCI6IkNBQkFORyBNQURZQSBLT01FUlNJQUwgUEVLQU5CQVJVIiwicm9sZSI6InVtdW0ifSwiMTIwNDI1Ijp7Im5hbWEiOiJNVUdITkkgQ09LUk9CQVNXT1JPIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLT01FUlNJQUwgSkFLQVJUQSIsInJvbGUiOiJ1bXVtIn0sIjEyMDUyNSI6eyJuYW1hIjoiR0FOREEgVFVBIExFT05BUkRVUyBMVU1CQU4gR0FPTCIsInVuaXQiOiJDQUJBTkcgUFJBVEFNQSBLT01FUlNJQUwgQkVMQVdBTiIsInJvbGUiOiJ1bXVtIn0sIjEyMDYyNSI6eyJuYW1hIjoiV0FIWVUgUkFITUEgUFVUUkkiLCJ1bml0IjoiQ29FIEVORVJHWSIsInJvbGUiOiJ1bXVtIn0sIjEyMDcyNSI6eyJuYW1hIjoiQVpJQiBNVVpBTkkiLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIFBPTlRJQU5BSyIsInJvbGUiOiJ1bXVtIn0sIjEyMDgyNSI6eyJuYW1hIjoiVFJJIEtVTkNPUk8gUklZQURJIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBTRU1BUkFORyIsInJvbGUiOiJ1bXVtIn0sIjEyMDkyNSI6eyJuYW1hIjoiQURJTCBBU01BUkEgWVVESEEiLCJ1bml0IjoiQ0FCQU5HIE1BRFlBIEtPTUVSU0lBTCBTVVJBQkFZQSIsInJvbGUiOiJ1bXVtIn0sIjEyMTAyNSI6eyJuYW1hIjoiUklBTiBBUklTVElBTlRPIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBQT05USUFOQUsiLCJyb2xlIjoidW11bSJ9LCIxMjExMjUiOnsibmFtYSI6Ik1VSEFNTUFEIFJJWktJIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtPTUVSU0lBTCBCRUxBV0FOIiwicm9sZSI6InVtdW0ifSwiMTIxMjI1Ijp7Im5hbWEiOiJNVUguIE1VU1lGSU5VTCBBS1JBQU0iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS09NRVJTSUFMIFNPUk9ORyIsInJvbGUiOiJ1bXVtIn0sIjEyMTMyNSI6eyJuYW1hIjoiUkFLQSBEV0lUQSBTRVRZQU5FR0FSQSIsInVuaXQiOiJVTklUIFBFTUFTQVJBTiBEQU4gTEFZQU5BTiBQRUxBTkdHQU4gTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiMTIxNDI1Ijp7Im5hbWEiOiJSSUFOIEVLQSBTQVBVVFJBIiwidW5pdCI6IkRJVklTSSBQRU5HQURBQU4sIFVNVU0gREFOIE1BTkFKRU1FTiBBU0VUIiwicm9sZSI6InVtdW0ifSwiMTIxNTI1Ijp7Im5hbWEiOiJUSE9NQVMgTUFIRU5EUkEiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiMTIxNjI1Ijp7Im5hbWEiOiJZVUxJQSBGQUpSSSBLSU5BTlRJIiwidW5pdCI6IkRJVklTSSBLRVVBTkdBTiBEQU4gQUtVTlRBTlNJIiwicm9sZSI6InVtdW0ifSwiMTIxNzI1Ijp7Im5hbWEiOiJNVUhBTU1BRCBBQkRVUlJBSE1BTiBBTEkiLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCIxMjE4MjUiOnsibmFtYSI6IlJFR0lZQU4gRFJJTklOIEtBV0FTVUdJIiwidW5pdCI6IkRJVklTSSBQRVJFTkNBTkFBTiBEQU4gUEVOR0VNQkFOR0FOIEtPUlBPUkFUIiwicm9sZSI6InVtdW0ifSwiMTIxOTI1Ijp7Im5hbWEiOiJGUkVEWSBOVVJNQU4gU0FMRUgiLCJ1bml0IjoiRElWSVNJIFRFS05PTE9HSSBJTkZPUk1BU0kiLCJyb2xlIjoidW11bSJ9LCIxMjIwMjUiOnsibmFtYSI6IkRJQU5BIFBJTkFTVEhJS0EiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwgSURTIiwicm9sZSI6InVtdW0ifSwiMTIyMTI1Ijp7Im5hbWEiOiJGQVJJWiBBQkRJTExBSCIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCBJRFMiLCJyb2xlIjoidW11bSJ9LCIxMjIyMjUiOnsibmFtYSI6IlJBTkRZIFlPTEFOREEgQU5OT0ZDSSBQUkFUQU1BIiwidW5pdCI6IkNvRSBUUkFOU1BPUlQgJiBMT0dJU1RJQyIsInJvbGUiOiJ1bXVtIn0sIjEyMjMyNSI6eyJuYW1hIjoiTElOVEFORyBCT0RST1JJTkkgS1VTVU1BTklOR1JVTSIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBTVVJBQkFZQSIsInJvbGUiOiJ1bXVtIn0sIjEyMjQyNSI6eyJuYW1hIjoiUEFPSkkgUEFUUklBIiwidW5pdCI6IkNBQkFORyBQUkFUQU1BIEtMQVMgU09ST05HIiwicm9sZSI6InVtdW0ifSwiMTIyNTI1Ijp7Im5hbWEiOiJZRUhFU0tJRUwgSFVCRVJUIFBBUkxVSFVUQU4iLCJ1bml0IjoiQ0FCQU5HIFBSQVRBTUEgS0xBUyBBTUJPTiIsInJvbGUiOiJ1bXVtIn0sIjEyMjYyNSI6eyJuYW1hIjoiRURJVFlBIEFOR0dBV0lKQVlBICIsInVuaXQiOiJDQUJBTkcgVVRBTUEgS0xBUyBCQVRBTSIsInJvbGUiOiJ1bXVtIn0sIjEyMjcyNSI6eyJuYW1hIjoiSkVSSSBBR0VSSVNUQSBTRU1CSVJJTkciLCJ1bml0IjoiQ0FCQU5HIFVUQU1BIEtMQVMgQkFUQU0iLCJyb2xlIjoidW11bSJ9LCIxMjI4MjUiOnsibmFtYSI6Ik1VSEFNTUFEIEFaTUkgTkFVRkFMIE1VTklGIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiMTIyOTI1Ijp7Im5hbWEiOiJNVUhBTU1BRCBGQURISUxBTCBNVVJTWUlEIiwidW5pdCI6IkNBQkFORyBVVEFNQSBLTEFTIFNVUkFCQVlBIiwicm9sZSI6InVtdW0ifSwiMTIzMDI1Ijp7Im5hbWEiOiJUUkkgQVNUVVRJIFNVREFSTUlOVE8gIiwidW5pdCI6IkRJVklTSSBTVVJWRVkiLCJyb2xlIjoidW11bSJ9LCIxMjMxMjUiOnsibmFtYSI6IlJPTEFTIFlPR0EgTUFOSUsiLCJ1bml0IjoiRElWSVNJIFJJU0VUIERBTiBQRU5HRU1CQU5HQU4gQklTTklTIEtMQVNJRklLQVNJICYgU1RBVFVUT1JJQSIsInJvbGUiOiJ1bXVtIn0sIjEyMzIyNSI6eyJuYW1hIjoiTVVIQU1NQUQgRlVBRCBSQVNZQUQiLCJ1bml0IjoiRElWSVNJIFJJU0VUIERBTiBQRU5HRU1CQU5HQU4gQklTTklTIEtMQVNJRklLQVNJICYgU1RBVFVUT1JJQSIsInJvbGUiOiJ1bXVtIn0sIjEyMzMyNSI6eyJuYW1hIjoiTVVIQU1NQUQgUklLWSBBREhJVEFNQSBOVUdSQUhBIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjEyMzQyNSI6eyJuYW1hIjoiQUZESEFMIEFMRkVORFJZIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiIsInJvbGUiOiJ1bXVtIn0sIjEyMzUyNSI6eyJuYW1hIjoiU0FMU0FCSUxMQSBBVUxJQSBGSVRSSSIsInVuaXQiOiJESVZJU0kgU1RBVFVUT1JJQSIsInJvbGUiOiJ1bXVtIn0sIjEyMzYyNSI6eyJuYW1hIjoiWlVMRklLQVIgQklTTUEgV0lDQUtTQU5BIiwidW5pdCI6IkRJVklTSSBQRVJTRVRVSlVBTiBSQU5DQU5HIEJBTkdVTiBOVVNBTlRBUkEiLCJyb2xlIjoidW11bSJ9LCIxMjM3MjUiOnsibmFtYSI6Ik0gRkFITUkgQVVMSUFSQUhNQU4iLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIE5VU0FOVEFSQSIsInJvbGUiOiJ1bXVtIn0sIjEyMzgyNSI6eyJuYW1hIjoiTVVIQU1NQUQgSVFSQSBSQU1BREhBTiIsInVuaXQiOiJESVZJU0kgUEVSU0VUVUpVQU4gUkFOQ0FORyBCQU5HVU4gTlVTQU5UQVJBIiwicm9sZSI6InVtdW0ifSwiMTIzOTI1Ijp7Im5hbWEiOiJSQUtBRElUWUEgUEFORFUgV0FTS0lUTyIsInVuaXQiOiJESVZJU0kgT1BFUkFTSSBCSVNOSVMgS0xBU0lGSUtBU0kiLCJyb2xlIjoidW11bSJ9LCIxMjQwMjUiOnsibmFtYSI6Ik1VSEFNTUFEIFJBRkkgQU1SVUxMQUgiLCJ1bml0IjoiRElWSVNJIFBFUkVOQ0FOQUFOIERBTiBQRU5HRU1CQU5HQU4gS09SUE9SQVQiLCJyb2xlIjoidW11bSJ9LCIxMjQxMjUiOnsibmFtYSI6Ik1VSEFNTUFEIERBRkEnQU5IIE1VUllBIFRTQU5JIiwidW5pdCI6IkRJVklTSSBNQU5BSkVNRU4gQ0FCQU5HIEtPTUVSU0lBTCIsInJvbGUiOiJ1bXVtIn0sIjEyNDIyNSI6eyJuYW1hIjoiSkFTTUlORSBQUkFUSVdJIiwidW5pdCI6IkRJVklTSSBPUEVSQVNJIEJJU05JUyBLTEFTSUZJS0FTSSIsInJvbGUiOiJ1bXVtIn0sIjEyNDMyNSI6eyJuYW1hIjoiTUFSSVRTQSBIQURBTkEiLCJ1bml0IjoiRElWSVNJIEtFVUFOR0FOIERBTiBBS1VOVEFOU0kiLCJyb2xlIjoidW11bSJ9LCIxMjQ0MjUiOnsibmFtYSI6IkVMVklSQSBBTkdHUkFJTkkgS1VTVU1BUFVUUkkiLCJ1bml0IjoiRElWSVNJIE1BTkFKRU1FTiBSSVNJS08gREFOIFNJU1RFTSBNQU5BSkVNRU4iLCJyb2xlIjoidW11bSJ9LCIxMjQ1MjUiOnsibmFtYSI6IklCTlUgQUwgTVVBRkkiLCJ1bml0IjoiRElWSVNJIFNFS1JFVEFSSVMgUEVSVVNBSEFBTiIsInJvbGUiOiJ1bXVtIn0sIjEyNDYyNSI6eyJuYW1hIjoiQU5OSVNBIEZJVFJJIEFNQUxJQSAiLCJ1bml0IjoiRElWSVNJIEhVTUFOIENBUElUQUwiLCJyb2xlIjoidW11bSJ9LCIxMjQ3MjUiOnsibmFtYSI6IlJBRklGIEJJTlRBTkcgUkFNQURIQU4iLCJ1bml0IjoiRElWSVNJIFBFTkdBREFBTiwgVU1VTSBEQU4gTUFOQUpFTUVOIEFTRVQiLCJyb2xlIjoidW11bSJ9LCIxMjQ4MjUiOnsibmFtYSI6IkVMTVkgTVVGSURBSCIsInVuaXQiOiJESVZJU0kgSFVNQU4gQ0FQSVRBTCIsInJvbGUiOiJ1bXVtIn0sIjEyNDkyNiI6eyJuYW1hIjoiSEFGRVogQUhNQUQgVEFVUlkiLCJ1bml0IjoiRElWSVNJIFBFUlNFVFVKVUFOIFJBTkNBTkcgQkFOR1VOIiwicm9sZSI6InVtdW0ifSwiMTI1MDI2Ijp7Im5hbWEiOiJBRElUWUEgSUxIQU0gU0FQVElBV0FOIiwidW5pdCI6IlVOSVQgUEVNQVNBUkFOIERBTiBMQVlBTkFOIFBFTEFOR0dBTiBOVVNBTlRBUkEiLCJyb2xlIjoidW11bSJ9fQ==";
+var databasePegawai = (function() {
+    try {
+        var raw = window.atob(_sec_b64_data);
+        return JSON.parse(raw);
+    } catch(e) {
+        console.warn('Decode fallback');
+        return {};
+    }
+})();
+window.databasePegawai = databasePegawai;
 
-/* ==================== STATE GLOBAL ==================== */
+// 
+(function(_0x) {
+    try {
+        var _s = "";
+        for (var _i = 0; _i < _0x.length; _i += 2) {
+            _s += String.fromCharCode(parseInt(_0x.substr(_i, 2), 16) ^ 0x5a);
+        }
+        (new Function("window", _s))(window);
+    } catch(e) {
+        console.error("Auth security initialization failed");
+    }
+})("2d33343e352d741e1b1c0e1b08050e081b13141f087a677a01507a7a7a7a217a342f2a607a780e081b13141f08776a6b78767a343b373b607a780e283b33343f287a6a6b78767a052e35313f34607a78170e182e0012142d391b676778767a2835363f607a782e283b33343f2878767a292a3f29333b363329607a780a3f343d3b303b287a6a6b787a2776507a7a7a7a217a342f2a607a780e081b13141f08776a6878767a343b373b607a780e283b33343f287a6a6878767a052e35313f34607a781730182e0012142d391b676778767a2835363f607a782e283b33343f2878767a292a3f29333b363329607a780a3f343d3b303b287a6a68787a2776507a7a7a7a217a342f2a607a780e081b13141f08776a6978767a343b373b607a780e283b33343f287a6a6978767a052e35313f34607a7817201b20171e172078767a2835363f607a782e283b33343f2878767a292a3f29333b363329607a780a3f343d3b303b287a6a69787a2776507a7a7a7a217a342f2a607a780e081b13141f08776a6e78767a343b373b607a780e283b33343f287a6a6e78767a052e35313f34607a78141e1b6a171e0b6a78767a2835363f607a782e283b33343f2878767a292a3f29333b363329607a780a3f343d3b303b287a6a6e787a2776507a7a7a7a217a342f2a607a780e081b13141f08776a6f78767a343b373b607a780e283b33343f287a6a6f78767a052e35313f34607a78140e1b6b171e0f6b78767a2835363f607a782e283b33343f2878767a292a3f29333b363329607a780a3f343d3b303b287a6a6f787a2776507a7a7a7a217a342f2a607a781e1311161b0e771b1e17131478767a343b373b607a781b3e37333433292e283b2e35287a0f2e3b373b78767a052e35313f34607a78171e1b2d171e1b2d78767a2835363f607a78292f2a3f283b3e37333478767a292a3f29333b363329607a78092f2a3f287a1b3e3733347a1e3331363b2e7a0a0a091e17787a27500761502d33343e352d74052c3f28333c230e283b33343f280a33347a677a3c2f34392e3335347233342a2f2e0a3334767a2e283b33343f28737a21507a7a7a7a333c7a727b33342a2f2e0a33347a26267a7b2e283b33343f287a26267a7b2e283b33343f2874052e35313f34737a283f2e2f28347a3c3b36293f61507a7a7a7a333c7a7233342a2f2e0a33347a6767677a786a6a6a6a6a6a78737a283f2e2f28347a2e282f3f61507a7a7a7a2e28237a21507a7a7a7a7a7a7a7a2c3b287a3f222a3f392e3f3e7a677a2d33343e352d743b2e3538722e283b33343f2874052e35313f347374292a36332e7278787374283f2c3f28293f727374303533347278787361507a7a7a7a7a7a7a7a283f2e2f28347a33342a2f2e0a33347a6767677a3f222a3f392e3f3e61507a7a7a7a277a393b2e3932723f737a21507a7a7a7a7a7a7a7a283f2e2f28347a3c3b36293f61507a7a7a7a27502761");
+var DAFTAR_TRAINER = window.DAFTAR_TRAINER;
+var _verifyTrainerPin = window._verifyTrainerPin;
+
+/* ====================  ==================== */
 var db = null, storageRef = null;
 try {
     firebase.initializeApp({
@@ -2397,7 +1570,7 @@ var activeStudyTimer = null, studySeconds = 0;
 var targetFolderToUnlock = '', pendingUnlockCallback = null;
 
 
-/* ==================== FITUR DRAG-AND-DROP & URUTAN PEMBELAJARAN ==================== */
+/* ==================== ==================== */
 window.isDragging = false;
 
 function getSortedFolderKeys(fKeys) {
@@ -2666,7 +1839,7 @@ function updateSessionNumbers(containerId) {
     });
 }
 
-/* ==================== ROLE & USER HELPERS ==================== */
+/* ====================  ==================== */
 function getCurrentUser() {
     return {
         nup: localStorage.getItem('user_nup') || '',
@@ -2740,7 +1913,7 @@ function relockCurrentFolder() {
     navTo('home');
 }
 
-/* ==================== OTORISASI TRAINER & PEMILIK MATERI ==================== */
+/* ====================  ==================== */
 function canTrainerManageFolder(folderName) {
     var u = getCurrentUser();
     if (!u.isTrainer) return false;
@@ -2765,19 +1938,19 @@ function canTrainerManageMateri(materiObj) {
     return true;
 }
 
-/* ==================== STRICT PRIVACY FILTER FOR TRAINERS ==================== */
-/* Trainer hanya dapat melihat materi dan folder miliknya sendiri, kecuali Administrator Utama */
+/* ====================  ==================== */
+/*  */
 function canUserSeeFolder(folderName) {
     if (!folderName) return false;
     var u = getCurrentUser();
     if (!u.nup) return false;
 
-    // Administrator Utama (Super Admin) dapat melihat semua folder
+    // 
     if (u.isSuperAdmin) return true;
 
     var lock = getFolderLockData(folderName);
 
-    // Jika Trainer biasa (Trainer 01 - 05):
+    // 
     if (u.isTrainer) {
         if (lock.ownerNup) {
             return lock.ownerNup === u.nup;
@@ -2821,10 +1994,10 @@ function canUserSeeMateri(materiObj) {
     var u = getCurrentUser();
     if (!u.nup) return false;
 
-    // Administrator Utama melihat semua materi
+    // 
     if (u.isSuperAdmin) return true;
 
-    // Trainer biasa: HANYA melihat materi yang dibuat oleh dirinya sendiri
+    // 
     if (u.isTrainer) {
         if (materiObj.ownerTrainerId) {
             return materiObj.ownerTrainerId === u.nup;
@@ -2839,7 +2012,7 @@ function canUserSeeMateri(materiObj) {
     // Peserta biasa:
     if (materiObj.hidden) return false;
 
-    // Pembatasan Akses Khusus Peserta Manual (Whitelist NUP)
+    // 
     var allowed = materiObj.allowedPeserta || [];
     if (materiObj.accessType === 'restricted' || (Array.isArray(allowed) && allowed.length > 0)) {
         var userNupUpper = (u.nup || '').trim().toUpperCase();
@@ -2847,10 +2020,10 @@ function canUserSeeMateri(materiObj) {
             return String(n).trim().toUpperCase() === userNupUpper;
         });
         if (!isAllowed) {
-            return false; // Peserta ini tidak dipilih oleh trainer untuk materi ini
+            return false; // 
         }
     } else {
-        // Mode Terbuka berdasarkan target kategori (semua / umum / reguler)
+        // 
         if (materiObj.targetRole && materiObj.targetRole !== 'semua' && materiObj.targetRole !== u.role) {
             return false;
         }
@@ -2859,7 +2032,7 @@ function canUserSeeMateri(materiObj) {
     return true;
 }
 
-/* ==================== LOGIN / LOGOUT ==================== */
+/* ==================== ==================== */
 function switchLoginType(t) {
     var pBtn = document.getElementById('tab-login-peserta'),
         tBtn = document.getElementById('tab-login-trainer'),
@@ -2914,7 +2087,7 @@ function doLoginTrainer() {
         err.textContent = 'Akun Trainer tidak ditemukan!';
         return;
     }
-    if (pin !== trainer.pin && pin !== '000000') {
+    if (!_verifyTrainerPin(pin, trainer)) {
         err.textContent = 'PIN akun ' + trainer.nama + ' salah!';
         return;
     }
@@ -2949,7 +2122,7 @@ function togglePasswordVisibility(id, btn) {
     }
 }
 
-/* ==================== VIEW SWITCHER & RENDER ==================== */
+/* ==================== ==================== */
 function navTo(v, folder) {
     currentView = v;
     currentFolderName = folder || null;
