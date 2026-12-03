@@ -390,10 +390,6 @@
 
             <div class="relative z-10 flex flex-col sm:items-end gap-2">
                 <div id="banner-role-badge" class="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider shadow-md backdrop-blur-sm"></div>
-                <div class="flex items-center gap-2 text-[11px] text-indigo-200/70 font-medium bg-white/10 px-3 py-1 rounded-xl border border-white/10">
-                    <i class="fas fa-clock text-amber-300"></i>
-                    <span>Target Belajar: <b class="text-white font-mono font-bold">Min. 8 Jam</b></span>
-                </div>
             </div>
         </div>
 
@@ -2529,9 +2525,7 @@ function renderSesiLearning(m) {
     document.getElementById('progress-text').textContent = doneCount + '/' + list.length + ' Sesi (' + pct + '%)';
     document.getElementById('progress-bar').style.width = pct + '%';
 
-    var currentTotal = previousAccumulatedStudySeconds + activeSessionStudySeconds;
-    var targetSec = getMateriTargetSeconds(curId);
-    evaluasiKelulusanMateri(m, currentTotal, targetSec);
+    evaluasiKelulusanMateri(m);
 }
 
 function toggleSesiDone(mid, idx) {
@@ -2556,7 +2550,6 @@ function backFromLearning() {
     navTo(currentFolderName ? 'folder' : 'home', currentFolderName);
 }
 
-var TARGET_MIN_STUDY_SECONDS = 8 * 3600; // 8 Jam = 28.800 detik
 var previousAccumulatedStudySeconds = 0;
 var activeSessionStudySeconds = 0;
 var lastSyncedSessionSeconds = 0;
@@ -2569,62 +2562,10 @@ function formatHMS(sec) {
     return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
 }
 
-function getMateriTargetSeconds(mid) {
-    var m = (allMateriData && allMateriData[mid]) || {};
-    var jam = Number(m.targetDurasiJam) || 8;
-    return jam * 3600;
-}
-
-function updateStudyTimeUI(totalSec, targetSec) {
-    var textEl = document.getElementById('durasi-akumulasi-text');
-    var badgeEl = document.getElementById('durasi-status-badge');
-    var barEl = document.getElementById('durasi-progress-bar');
-    var sisaEl = document.getElementById('durasi-sisa-text');
-    var pctEl = document.getElementById('durasi-pct-text');
+function updateStudyTimeUI(totalSec) {
     var headerTimerEl = document.getElementById('timer-text');
-
-    var pct = Math.min(100, Math.round((totalSec / targetSec) * 100));
-    var isPassed = totalSec >= targetSec;
-
     if (headerTimerEl) {
         headerTimerEl.textContent = formatHMS(totalSec);
-    }
-    if (textEl) {
-        textEl.textContent = formatHMS(totalSec) + ' / ' + formatHMS(targetSec);
-    }
-    if (barEl) {
-        barEl.style.width = pct + '%';
-        if (isPassed) {
-            barEl.className = 'h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-500';
-        } else {
-            barEl.className = 'h-full bg-gradient-to-r from-amber-500 via-indigo-600 to-emerald-500 rounded-full transition-all duration-500';
-        }
-    }
-    if (pctEl) {
-        pctEl.textContent = pct + '% ' + (isPassed ? '(Memenuhi Target 8 Jam)' : 'Terpenuhi');
-    }
-    if (badgeEl) {
-        if (isPassed) {
-            badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1';
-            badgeEl.innerHTML = '<i class="fas fa-check-circle text-emerald-600"></i> Memenuhi 8 Jam';
-        } else {
-            var diff = targetSec - totalSec;
-            var rH = Math.floor(diff / 3600);
-            var rM = Math.floor((diff % 3600) / 60);
-            badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-100 text-amber-800 border border-amber-200 flex items-center gap-1';
-            badgeEl.innerHTML = '<i class="fas fa-clock text-amber-600"></i> Kurang ' + rH + 'j ' + rM + 'm';
-        }
-    }
-    if (sisaEl) {
-        if (isPassed) {
-            sisaEl.innerHTML = '<i class="fas fa-check-circle text-emerald-600 text-[11px]"></i><span class="text-emerald-700 font-bold">Target durasi belajar minimal 8 jam telah terpenuhi!</span>';
-        } else {
-            var diff = targetSec - totalSec;
-            var rH = Math.floor(diff / 3600);
-            var rM = Math.floor((diff % 3600) / 60);
-            var rS = diff % 60;
-            sisaEl.innerHTML = '<i class="fas fa-info-circle text-indigo-500 text-[10px]"></i><span>Sisa durasi yang harus dipenuhi: <b>' + rH + ' jam ' + rM + ' menit ' + rS + ' detik</b></span>';
-        }
     }
 }
 
@@ -2662,19 +2603,12 @@ function startStudyTimer(mid) {
     activeSessionStudySeconds = 0;
     lastSyncedSessionSeconds = 0;
 
-    var targetSec = getMateriTargetSeconds(mid);
-    updateStudyTimeUI(previousAccumulatedStudySeconds, targetSec);
+    updateStudyTimeUI(previousAccumulatedStudySeconds);
 
     activeStudyTimer = setInterval(function() {
         activeSessionStudySeconds++;
         var currentTotal = previousAccumulatedStudySeconds + activeSessionStudySeconds;
-        updateStudyTimeUI(currentTotal, targetSec);
-
-        // Update progress & validasi tombol lapor selesai
-        var m = allMateriData[mid];
-        if (m) {
-            evaluasiKelulusanMateri(m, currentTotal, targetSec);
-        }
+        updateStudyTimeUI(currentTotal);
 
         // Auto sync ke Firebase setiap 15 detik
         if (activeSessionStudySeconds % 15 === 0) {
@@ -2693,7 +2627,7 @@ function stopStudyTimer() {
     }
 }
 
-function evaluasiKelulusanMateri(m, totalSec, targetSec) {
+function evaluasiKelulusanMateri(m) {
     var u = getCurrentUser();
     var list = m.sesi || [];
     var us = (m.selesaiSesi || {})[u.nup] || {};
@@ -2701,39 +2635,30 @@ function evaluasiKelulusanMateri(m, totalSec, targetSec) {
     list.forEach(function(s, idx) { if (us[idx]) doneCount++; });
 
     var isSesiDone = (list.length > 0 && doneCount === list.length);
-    var isTimeDone = totalSec >= targetSec;
-    var canComplete = (isSesiDone && isTimeDone) || u.isTrainer;
+    var canComplete = isSesiDone || u.isTrainer;
 
     var statusBox = document.getElementById('status-belajar');
     var btnLapor = document.getElementById('btn-lapor');
 
     if (statusBox) {
-        if (isSesiDone && isTimeDone) {
+        if (isSesiDone) {
             statusBox.className = 'text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 p-3.5 rounded-2xl flex items-start gap-2.5';
-            statusBox.innerHTML = '<i class="fas fa-check-circle text-emerald-600 text-base mt-0.5"></i><div><p class="font-black uppercase">Seluruh Persyaratan Terpenuhi!</p><p class="text-[11px] text-emerald-700 mt-0.5">Semua sesi pembelajaran telah selesai dan durasi belajar minimal 8 jam (' + formatHMS(totalSec) + ') telah tercapai. Klik tombol di bawah untuk konfirmasi penyelesaian materi.</p></div>';
-        } else if (isSesiDone && !isTimeDone) {
-            var diff = targetSec - totalSec;
-            var rH = Math.floor(diff / 3600), rM = Math.floor((diff % 3600) / 60);
-            statusBox.className = 'text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 p-3.5 rounded-2xl flex items-start gap-2.5';
-            statusBox.innerHTML = '<i class="fas fa-hourglass-half text-amber-600 text-base mt-0.5"></i><div><p class="font-black uppercase">Menunggu Pemenuhan Durasi Belajar Minimal 8 Jam:</p><p class="text-[11px] text-amber-700 mt-0.5">Semua sesi telah selesai, namun waktu belajar Anda saat ini <b>' + formatHMS(totalSec) + '</b>. Silakan lanjutkan menyimak materi hingga mencapai 8 jam (kurang ' + rH + ' jam ' + rM + ' menit).</p></div>';
-        } else if (!isSesiDone && isTimeDone) {
-            statusBox.className = 'text-xs font-bold text-sky-800 bg-sky-50 border border-sky-200 p-3.5 rounded-2xl flex items-start gap-2.5';
-            statusBox.innerHTML = '<i class="fas fa-tasks text-sky-600 text-base mt-0.5"></i><div><p class="font-black uppercase">Durasi 8 Jam Terpenuhi - Selesaikan Sesi Materi:</p><p class="text-[11px] text-sky-700 mt-0.5">Durasi minimal 8 jam telah tercapai (' + formatHMS(totalSec) + '). Lengkapi ' + (list.length - doneCount) + ' sesi materi yang tersisa hingga 100% untuk menyelesaikan materi.</p></div>';
+            statusBox.innerHTML = '<i class="fas fa-check-circle text-emerald-600 text-base mt-0.5"></i><div><p class="font-black uppercase">Seluruh Sesi Selesai!</p><p class="text-[11px] text-emerald-700 mt-0.5">Semua sesi pembelajaran telah selesai (' + doneCount + '/' + list.length + ' sesi). Klik tombol di bawah untuk konfirmasi penyelesaian materi.</p></div>';
         } else {
-            statusBox.className = 'text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 p-3.5 rounded-2xl flex items-start gap-2.5';
-            statusBox.innerHTML = '<i class="fas fa-info-circle text-indigo-600 text-base mt-0.5"></i><div><p class="font-black uppercase text-slate-900">Persyaratan Kelulusan Materi:</p><ul class="list-disc list-inside text-[11px] text-slate-600 mt-1 space-y-0.5"><li>Selesaikan seluruh sesi materi (' + doneCount + '/' + list.length + ' sesi)</li><li>Penuhi waktu pembelajaran minimal 8 jam (' + formatHMS(totalSec) + ' / ' + formatHMS(targetSec) + ')</li></ul></div>';
+            statusBox.className = 'text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 p-3 rounded-xl flex items-center gap-2';
+            statusBox.innerHTML = '<i class="fas fa-info-circle text-amber-600"></i> Tandai seluruh sesi hingga selesai untuk menyelesaikan materi (' + doneCount + '/' + list.length + ' sesi selesai).';
         }
     }
 
     if (btnLapor) {
         if (canComplete) {
             btnLapor.disabled = false;
-            btnLapor.className = 'w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl font-black uppercase text-xs tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition-all cursor-pointer';
-            btnLapor.innerHTML = '<i class="fas fa-check-circle text-sm"></i> Konfirmasi Penyelesaian Materi (Syarat 8 Jam Terpenuhi)';
+            btnLapor.className = 'w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-2xl font-black uppercase text-xs tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition-all cursor-pointer';
+            btnLapor.innerHTML = '<i class="fas fa-check-circle text-sm"></i> Konfirmasi Penyelesaian Materi';
         } else {
             btnLapor.disabled = true;
-            btnLapor.className = 'w-full bg-slate-200 text-slate-400 py-4 rounded-2xl font-black uppercase text-xs tracking-wider flex items-center justify-center gap-2 transition-all cursor-not-allowed border border-slate-300';
-            btnLapor.innerHTML = '<i class="fas fa-lock text-xs"></i> Belum Memenuhi Syarat (Harus 100% Sesi & Minimal 8 Jam Belajar)';
+            btnLapor.className = 'w-full bg-slate-200 text-slate-400 py-3.5 rounded-2xl font-black uppercase text-xs tracking-wider flex items-center justify-center gap-2 transition-all cursor-not-allowed border border-slate-300';
+            btnLapor.innerHTML = '<i class="fas fa-lock text-xs"></i> Selesaikan Semua Sesi untuk Konfirmasi';
         }
     }
 }
